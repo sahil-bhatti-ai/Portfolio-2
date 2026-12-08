@@ -19,3 +19,8 @@ apps/web/.next/
 apps/web/src/app/trident-coach/
 apps/web/tests/e2e/.auth/
 apps/web/public/katex/
+
+# Generated data blobs (owner-only atlases): not hand-edited, and reformatting HTML can change rendering.
+apps/web/src/phd-atlas/atlas.html
+apps/web/src/phd-atlas/atlas.ts
+apps/web/src/masters-atlas/atlas.ts
