@@ -6,6 +6,10 @@
  * is the primary XSS defence.
  */
 const BLOB_ORIGIN = 'https://*.public.blob.vercel-storage.com';
+// Homepage ground station: NASA GIBS imagery, SatNOGS decoded frames and audio.
+const GIBS_ORIGIN = 'https://gibs.earthdata.nasa.gov';
+const SATNOGS_IMAGE_ORIGIN = 'https://s3.eu-central-1.wasabisys.com';
+const SATNOGS_AUDIO_ORIGIN = 'https://network-satnogs.freetls.fastly.net';
 const DEV = process.env.NODE_ENV !== 'production';
 
 function join(directives: Record<string, string[]>): string {
@@ -19,7 +23,16 @@ export function siteCsp(): string {
     'default-src': ["'self'"],
     'script-src': ["'self'", "'unsafe-inline'", ...(DEV ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', BLOB_ORIGIN, 'https://avatars.githubusercontent.com'],
+    'img-src': [
+      "'self'",
+      'data:',
+      'blob:',
+      BLOB_ORIGIN,
+      'https://avatars.githubusercontent.com',
+      GIBS_ORIGIN,
+      SATNOGS_IMAGE_ORIGIN,
+    ],
+    'media-src': ["'self'", SATNOGS_AUDIO_ORIGIN],
     'font-src': ["'self'", 'data:'],
     'connect-src': ["'self'"],
     'frame-src': ["'self'", BLOB_ORIGIN],

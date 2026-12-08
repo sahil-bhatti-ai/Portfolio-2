@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Markdown } from '@/components/content/Markdown';
 import { JsonLd } from '@/components/content/JsonLd';
 import { ProjectCard } from '@/components/content/ProjectCard';
+import { GroundStation } from '@/components/orbital/GroundStation';
+import { WelcomeBeacon } from '@/components/orbital/WelcomeBeacon';
 import { ObfuscatedEmail } from '@/components/site/ObfuscatedEmail';
 import { getCurrentCv, getImageDims, getProfile, listPublic } from '@/lib/content/public';
 import { SITE_URL } from '@/lib/site';
@@ -52,6 +54,8 @@ export default async function HomePage() {
           ...(sameAs.length ? { sameAs } : {}),
         }}
       />
+      <WelcomeBeacon />
+
       <section className="home-intro space-y-4">
         <p className="meta file-label">index.html / personal homepage</p>
         <h1 className="text-[1.75rem] leading-tight font-semibold">{name}</h1>
@@ -127,6 +131,17 @@ export default async function HomePage() {
           )}
         </section>
       )}
+
+      <section id="ground-station" aria-labelledby="ground-station-heading">
+        <h2 id="ground-station-heading" className="section-heading">
+          <span aria-hidden="true">05.</span> Ground station
+        </h2>
+        <p className="orb-intro">
+          A small window into orbit, computed live in your browser. Data: NASA GIBS · CelesTrak ·
+          SatNOGS network (CC BY-SA).
+        </p>
+        <GroundStation />
+      </section>
     </div>
   );
 }
