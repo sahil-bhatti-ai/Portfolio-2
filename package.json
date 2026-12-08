@@ -17,6 +17,7 @@
     "test:e2e": "pnpm --filter @bysahil/web test:e2e",
     "db:migrate": "pnpm --filter @bysahil/web db:migrate",
     "db:seed": "pnpm --filter @bysahil/web db:seed",
+    "covers": "pnpm --filter @bysahil/web covers",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

@@ -1,0 +1,101 @@
+{
+  "books": [
+    {
+      "title": "The Psychology of Money",
+      "author": "Morgan Housel",
+      "dateRead": "2026-10",
+      "rating": 4.5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["money", "behaviour"]
+    },
+    {
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "dateRead": "2026-08",
+      "rating": 5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.\n\nA blank line like the one above starts a second paragraph.",
+      "tags": ["systems"]
+    },
+    {
+      "title": "The Alignment Problem",
+      "author": "Brian Christian",
+      "dateRead": "2026-06",
+      "rating": 4,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["ai", "ethics"]
+    },
+    {
+      "title": "Atomic Habits",
+      "author": "James Clear",
+      "dateRead": "2026-04",
+      "rating": 4,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["habits"]
+    },
+    {
+      "title": "Deep Work",
+      "author": "Cal Newport",
+      "dateRead": "2026-02",
+      "rating": 4,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["focus"]
+    },
+    {
+      "title": "Thinking, Fast and Slow",
+      "author": "Daniel Kahneman",
+      "dateRead": "2025-11",
+      "rating": 4.5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["psychology"]
+    },
+    {
+      "title": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow",
+      "author": "Aurélien Géron",
+      "dateRead": "2025-08",
+      "rating": 5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["ml"],
+      "slug": "hands-on-machine-learning"
+    },
+    {
+      "title": "The Pragmatic Programmer",
+      "author": "David Thomas and Andrew Hunt",
+      "dateRead": "2025-05",
+      "rating": 4,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["software"]
+    },
+    {
+      "title": "Surely You're Joking, Mr. Feynman!",
+      "author": "Richard P. Feynman",
+      "dateRead": "2025-02",
+      "rating": 5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["physics", "memoir"]
+    },
+    {
+      "title": "The Art of Doing Science and Engineering",
+      "author": "Richard Hamming",
+      "dateRead": "2024-11",
+      "rating": 4.5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["research"]
+    },
+    {
+      "title": "Sapiens",
+      "author": "Yuval Noah Harari",
+      "dateRead": "2024-07",
+      "rating": 3.5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["history"]
+    },
+    {
+      "title": "Man's Search for Meaning",
+      "author": "Viktor E. Frankl",
+      "dateRead": "2024-03",
+      "rating": 5,
+      "notes": "TODO: Placeholder. Replace with your own two or three lines on this book.",
+      "tags": ["philosophy"]
+    }
+  ]
+}
