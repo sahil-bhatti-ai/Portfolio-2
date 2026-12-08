@@ -625,28 +625,20 @@
 .retro-site .appendix .orb-intro {
   margin: 0 0 1.25rem calc(var(--col) + var(--gutter));
 }
-.retro-site .appendix .orb-beacon {
-  margin-bottom: 1.5rem;
-}
-/* Four instruments as a 2 × 2 plate on the wide sheet (auto-fit would leave one orphan). */
 @media (min-width: 900px) {
-  .retro-site .appendix .orb-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .retro-site .appendix .orb-beacon,
-  .retro-site .appendix .orb-grid {
+  .retro-site .appendix .orb-panel {
     max-width: 52rem;
     margin-left: calc(var(--col) + var(--gutter));
   }
 }
 /* Satellite imagery gets a halftone screen, like a photo plate printed in one ink. */
-.retro-site .appendix .orb-frame:not(.orb-scope) {
+.retro-site .appendix .orb-frame {
   isolation: isolate;
 }
-.retro-site .appendix .orb-frame:not(.orb-scope) img {
+.retro-site .appendix .orb-frame img {
   filter: grayscale(1) contrast(1.15);
 }
-.retro-site .appendix .orb-frame:not(.orb-scope)::before {
+.retro-site .appendix .orb-frame::before {
   content: '';
   position: absolute;
   inset: 0;

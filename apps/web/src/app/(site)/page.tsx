@@ -6,7 +6,6 @@ import { ProjectRow } from '@/components/home/ProjectRow';
 import { SectionHead } from '@/components/home/SectionHead';
 import { Workbench } from '@/components/home/Workbench';
 import { GroundStation } from '@/components/orbital/GroundStation';
-import { WelcomeBeacon } from '@/components/orbital/WelcomeBeacon';
 import { ObfuscatedEmail } from '@/components/site/ObfuscatedEmail';
 import { getCurrentCv, getImageDims, getProfile, listPublic } from '@/lib/content/public';
 import { SITE_URL } from '@/lib/site';
@@ -207,10 +206,9 @@ export default async function HomePage() {
           Appendix: ground station
         </SectionHead>
         <p className="orb-intro">
-          A small window into orbit, computed live in your browser. Data: NASA GIBS · CelesTrak ·
-          SatNOGS network (CC BY-SA).
+          Where you are reading from, seen from orbit, and how far away the ISS is. Computed live in
+          your browser from NASA GIBS imagery and CelesTrak orbital elements.
         </p>
-        <WelcomeBeacon />
         <GroundStation />
       </section>
     </div>

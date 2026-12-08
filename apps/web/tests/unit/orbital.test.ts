@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { gibsSnapshotUrl, imageryDate } from '@/lib/orbital/gibs';
-import { compass, distanceKm, findPasses, fixAt, solarElevation, track } from '@/lib/orbital/orbit';
-import {
-  cleanStationName,
-  mergeTles,
-  parseTleText,
-  pickSignal,
-  pickSstvFrames,
-  visitorFromHeaders,
-} from '@/lib/orbital/parse';
+import { distanceKm, fixAt, solarElevation, track } from '@/lib/orbital/orbit';
+import { isCloudflareIp, parseTleText, visitorFromHeaders } from '@/lib/orbital/parse';
 
 const ISS_TLE = `ISS (ZARYA)
 1 25544U 98067A   26341.90668910  .00009063  00000+0  16780-3 0  9997
@@ -21,126 +14,19 @@ const OTHER_TLE = `SL-16 R/B
 `;
 const EPOCH = new Date('2026-12-08T00:00:00Z');
 
-describe('parseTleText / mergeTles', () => {
+describe('parseTleText', () => {
   it('parses three-line groups and skips junk', () => {
     const tles = parseTleText(`garbage\n${OTHER_TLE}\n${ISS_TLE}trailing`);
     expect(tles.map((t) => t.norad)).toEqual([22285, 25544]);
     expect(tles[1]?.name).toBe('ISS (ZARYA)');
   });
-  it('puts the ISS first and drops duplicates', () => {
-    const iss = parseTleText(ISS_TLE);
-    const merged = mergeTles(parseTleText(OTHER_TLE + ISS_TLE), iss);
-    expect(merged.map((t) => t.norad)).toEqual([25544, 22285]);
-  });
-});
-
-const IMG =
-  'https://s3.eu-central-1.wasabisys.com/satnogs-network/data_obs/2026/11/16/7/1/data_1.png';
-const AUDIO = 'https://network-satnogs.freetls.fastly.net/media/data_obs/2026/12/7/a.ogg';
-
-describe('pickSstvFrames', () => {
-  it('keeps only good PNG decodes from the SatNOGS media host, newest first', () => {
-    const frames = pickSstvFrames([
-      {
-        id: 1,
-        status: 'good',
-        start: '2026-11-16T07:23:44Z',
-        observation_frequency: 437550000,
-        station_name: 'JH4XSY-pi',
-        max_altitude: 64.4,
-        demoddata: [
-          { payload_demod: IMG },
-          { payload_demod: IMG.replace('.png', '_g0') },
-          { payload_demod: 'https://evil.example/x.png' },
-        ],
-      },
-      { id: 2, status: 'bad', start: '2026-12-01T00:00:00Z', demoddata: [{ payload_demod: IMG }] },
-      {
-        id: 3,
-        status: 'good',
-        start: '2026-12-04T15:00:46Z',
-        observation_frequency: 437800000,
-        station_name: '(¯`·._.· I LOVE BALI ·._.·´¯)',
-        max_altitude: 12,
-        demoddata: [{ payload_demod: IMG }],
-      },
-    ]);
-    expect(frames.map((f) => f.observationId)).toEqual([3, 1]);
-    expect(frames[1]).toMatchObject({
-      frequencyHz: 437550000,
-      maxElevation: 64,
-      observationUrl: 'https://network.satnogs.org/observations/1/',
-    });
-    expect(frames[0]?.station).toBe('I LOVE BALI');
-  });
-  it('lists mode-named decodes before raw dumps, keeping recency within each group', () => {
-    const named = IMG.replace('data_1.png', 'data_1_robot36.png');
-    const frames = pickSstvFrames([
-      { id: 9, status: 'good', start: '2026-12-04T00:00:00Z', demoddata: [{ payload_demod: IMG }] },
-      {
-        id: 8,
-        status: 'good',
-        start: '2026-11-20T00:00:00Z',
-        demoddata: [{ payload_demod: named }],
-      },
-      {
-        id: 7,
-        status: 'good',
-        start: '2026-11-10T00:00:00Z',
-        demoddata: [{ payload_demod: named }],
-      },
-    ]);
-    expect(frames.map((f) => f.observationId)).toEqual([8, 7, 9]);
-  });
-  it('tolerates malformed input', () => {
-    expect(pickSstvFrames(null)).toEqual([]);
-    expect(pickSstvFrames({ detail: 'throttled' })).toEqual([]);
-  });
-});
-
-describe('pickSignal', () => {
-  const base = { status: 'good', start: 's', end: 'e', observation_frequency: 437800000 };
-  it('prefers FM passes with a vetted signal, then the highest pass', () => {
-    const pick = pickSignal([
-      { ...base, id: 1, payload: AUDIO, transmitter_mode: 'AFSK', max_altitude: 80 },
-      {
-        ...base,
-        id: 2,
-        payload: AUDIO,
-        transmitter_mode: 'FM',
-        waterfall_status: 'with-signal',
-        max_altitude: 20,
-      },
-      {
-        ...base,
-        id: 3,
-        payload: AUDIO,
-        transmitter_mode: 'FM',
-        waterfall_status: 'with-signal',
-        max_altitude: 58,
-      },
-      {
-        ...base,
-        id: 4,
-        payload: 'https://archive.org/a.ogg',
-        transmitter_mode: 'FM',
-        waterfall_status: 'with-signal',
-        max_altitude: 89,
-      },
-    ]);
-    expect(pick?.observationId).toBe(3);
-    expect(pick?.audioUrl).toBe(AUDIO);
-  });
-  it('returns null when nothing is playable', () => {
-    expect(pickSignal([{ ...base, id: 1, payload: null }])).toBeNull();
-    expect(pickSignal('nope')).toBeNull();
-  });
 });
 
 describe('visitorFromHeaders', () => {
-  it('reads and rounds the edge geo headers', () => {
+  it('reads and rounds Vercel geo headers when the request reached Vercel directly', () => {
     const v = visitorFromHeaders(
       new Headers({
+        'x-real-ip': '203.0.113.9',
         'x-vercel-ip-latitude': '30.73331',
         'x-vercel-ip-longitude': '76.77941',
         'x-vercel-ip-city': 'S%C3%A3o%20Paulo',
@@ -149,7 +35,7 @@ describe('visitorFromHeaders', () => {
       }),
     );
     expect(v).toEqual({
-      source: 'edge',
+      precision: 'city',
       lat: 30.73,
       lon: 76.78,
       city: 'São Paulo',
@@ -157,18 +43,80 @@ describe('visitorFromHeaders', () => {
       country: 'BR',
     });
   });
-  it('falls back to Null Island without (valid) coordinates', () => {
-    expect(visitorFromHeaders(new Headers()).source).toBe('fallback');
+
+  // The bug: a visitor in Punjab, proxied through Cloudflare's Marseille edge.
+  const marseille = {
+    'x-vercel-ip-latitude': '43.3',
+    'x-vercel-ip-longitude': '5.38',
+    'x-vercel-ip-city': 'Marseille',
+    'x-vercel-ip-country': 'FR',
+  };
+
+  it('prefers Cloudflare visitor-location headers over the Cloudflare edge Vercel sees', () => {
+    const v = visitorFromHeaders(
+      new Headers({
+        ...marseille,
+        'x-real-ip': '162.158.10.20',
+        'cf-ray': 'a66cb819fce9658b-MRS',
+        'cf-ipcountry': 'IN',
+        'cf-iplatitude': '31.38931',
+        'cf-iplongitude': '76.37452',
+        'cf-ipcity': 'Nangal',
+        'cf-region': 'Punjab',
+        'cf-region-code': 'PB',
+      }),
+    );
+    expect(v).toEqual({
+      precision: 'city',
+      lat: 31.39,
+      lon: 76.37,
+      city: 'Nangal',
+      region: 'Punjab',
+      country: 'IN',
+    });
+  });
+
+  it('falls back to the country, never the edge location, when proxied without them', () => {
+    expect(
+      visitorFromHeaders(new Headers({ ...marseille, 'cf-ipcountry': 'IN', 'cf-ray': 'x-MRS' })),
+    ).toEqual({ precision: 'country', country: 'IN' });
+    // Even if Cloudflare's headers were stripped, a Cloudflare client IP gives it away.
+    expect(visitorFromHeaders(new Headers({ ...marseille, 'x-real-ip': '172.68.1.1' }))).toEqual({
+      precision: 'none',
+    });
+    expect(
+      visitorFromHeaders(new Headers({ ...marseille, 'cf-ipcountry': 'XX', 'cf-ray': 'x' })),
+    ).toEqual({ precision: 'none' });
+  });
+
+  it('knows nothing without valid coordinates', () => {
+    expect(visitorFromHeaders(new Headers())).toEqual({ precision: 'none' });
     expect(
       visitorFromHeaders(
         new Headers({ 'x-vercel-ip-latitude': '120', 'x-vercel-ip-longitude': '10' }),
       ),
-    ).toMatchObject({ source: 'fallback', lat: 0, lon: 0 });
+    ).toEqual({ precision: 'none' });
   });
-  it('cleans station names', () => {
-    expect(cleanStationName('<script>alert(1)</script>')).toBe('scriptalert(1)/script');
-    expect(cleanStationName('')).toBe('unknown station');
-    expect(cleanStationName('x'.repeat(50))).toHaveLength(32);
+
+  it('recognises Cloudflare edge addresses', () => {
+    for (const ip of [
+      '162.158.10.20',
+      '104.21.74.37',
+      '172.67.197.104',
+      '2606:4700::1',
+      '2a06:98c7::1',
+      '::ffff:141.101.64.5',
+    ])
+      expect(isCloudflareIp(ip), ip).toBe(true);
+    for (const ip of [
+      '203.0.113.9',
+      '49.36.1.1',
+      '172.80.0.1',
+      '2a06:98c8::1',
+      '2001:db8::1',
+      'junk',
+    ])
+      expect(isCloudflareIp(ip), ip).toBe(false);
   });
 });
 
@@ -185,26 +133,8 @@ describe('orbit maths', () => {
     expect(Math.abs(fix.lat)).toBeLessThanOrEqual(51.7);
   });
 
-  it('finds well-formed passes over a mid-latitude observer', () => {
-    const to = new Date(EPOCH.getTime() + 36 * 3_600_000);
-    const passes = findPasses(iss.satrec, observer, EPOCH, to);
-    expect(passes.length).toBeGreaterThanOrEqual(2);
-    for (const p of passes) {
-      expect(p.rise.getTime()).toBeLessThanOrEqual(p.peak.getTime());
-      expect(p.peak.getTime()).toBeLessThanOrEqual(p.set.getTime());
-      expect(p.set.getTime() - p.rise.getTime()).toBeLessThan(15 * 60_000);
-      expect(p.maxElevation).toBeGreaterThan(0);
-      expect(p.maxElevation).toBeLessThanOrEqual(90);
-      const mid = fixAt(iss.satrec, observer, p.peak)!;
-      expect(mid.elevation).toBeGreaterThan(0);
-    }
-  });
-
   it('agrees on simple geometry', () => {
     expect(distanceKm({ lat: 0, lon: 0 }, { lat: 0, lon: 1 })).toBeCloseTo(111.2, 0);
-    expect(compass(0)).toBe('N');
-    expect(compass(224)).toBe('SW');
-    expect(compass(359)).toBe('N');
     // Equinox noon on the equator: sun near the zenith; midnight: far below.
     expect(solarElevation(0, 0, new Date('2026-03-20T12:07:00Z'))).toBeGreaterThan(85);
     expect(solarElevation(0, 0, new Date('2026-03-20T00:07:00Z'))).toBeLessThan(-85);

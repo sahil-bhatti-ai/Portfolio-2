@@ -36,6 +36,22 @@ test.describe('public site', () => {
     ).toBe(true);
   });
 
+  test('ground station uses a precise location only when asked, in the browser', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 31.389, longitude: 76.371, accuracy: 25 });
+    await page.goto('/#ground-station');
+    const station = page.locator('#ground-station');
+    const button = station.getByRole('button', { name: 'Use my precise location' });
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect(station.getByText('31.39°N 76.37°E')).toBeVisible();
+    await expect(station.getByText('±25 m, from your device')).toBeVisible();
+    await expect(button).toBeHidden();
+  });
+
   test('navigation reaches every section', async ({ page }) => {
     await page.goto('/');
     for (const [label, path, heading] of [

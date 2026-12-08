@@ -35,8 +35,6 @@ export type Fix = {
   rangeKm: number;
 };
 
-export type Pass = { rise: Date; set: Date; peak: Date; maxElevation: number };
-
 export function track(tle: Tle): Tracked | null {
   try {
     const satrec = twoline2satrec(tle.line1, tle.line2);
@@ -66,71 +64,6 @@ export function fixAt(satrec: SatRec, observer: Observer, date: Date): Fix | nul
     elevation: look.elevation * DEG,
     rangeKm: look.rangeSat,
   };
-}
-
-function elevationAt(satrec: SatRec, observer: Observer, ms: number): number {
-  return fixAt(satrec, observer, new Date(ms))?.elevation ?? -90;
-}
-
-/** Bisect the moment elevation crosses 0° between a (below) and b (above), or vice versa. */
-function crossing(satrec: SatRec, observer: Observer, a: number, b: number): number {
-  const aboveAtB = elevationAt(satrec, observer, b) > 0;
-  let lo = a;
-  let hi = b;
-  for (let i = 0; i < 12 && hi - lo > 500; i++) {
-    const mid = (lo + hi) / 2;
-    if (elevationAt(satrec, observer, mid) > 0 === aboveAtB) hi = mid;
-    else lo = mid;
-  }
-  return (lo + hi) / 2;
-}
-
-/**
- * Passes above the horizon between `from` and `to`. A pass already in progress
- * at `from` (or still in progress at `to`) is clipped to the window.
- */
-export function findPasses(
-  satrec: SatRec,
-  observer: Observer,
-  from: Date,
-  to: Date,
-  stepSeconds = 30,
-): Pass[] {
-  const passes: Pass[] = [];
-  const step = stepSeconds * 1000;
-  let prevT = from.getTime();
-  let prevEl = elevationAt(satrec, observer, prevT);
-  let current: { rise: number; peak: number; maxEl: number } | null =
-    prevEl > 0 ? { rise: prevT, peak: prevT, maxEl: prevEl } : null;
-  for (let t = prevT + step; t <= to.getTime(); t += step) {
-    const el = elevationAt(satrec, observer, t);
-    if (el > 0 && prevEl <= 0) {
-      current = { rise: crossing(satrec, observer, prevT, t), peak: t, maxEl: el };
-    } else if (el > 0 && current && el > current.maxEl) {
-      current.peak = t;
-      current.maxEl = el;
-    } else if (el <= 0 && prevEl > 0 && current) {
-      const set = crossing(satrec, observer, prevT, t);
-      passes.push({
-        rise: new Date(current.rise),
-        set: new Date(set),
-        peak: new Date(current.peak),
-        maxElevation: current.maxEl,
-      });
-      current = null;
-    }
-    prevT = t;
-    prevEl = el;
-  }
-  if (current) {
-    passes.push({
-      rise: new Date(current.rise),
-      set: new Date(prevT),
-      peak: new Date(current.peak),
-      maxElevation: current.maxEl,
-    });
-  }
-  return passes;
 }
 
 /** Great-circle distance in km. */
@@ -165,9 +98,4 @@ export function solarElevation(lat: number, lon: number, date: Date): number {
         Math.cos(latR) * Math.cos(declination) * Math.cos(hourAngle),
     ) * DEG
   );
-}
-
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
-export function compass(azimuth: number): string {
-  return COMPASS[Math.round((((azimuth % 360) + 360) % 360) / 45) % 8] ?? 'N';
 }
