@@ -5,8 +5,8 @@ import { useSyncExternalStore } from 'react';
 import type { OrbitalPayload } from '@/lib/orbital/types';
 
 /**
- * One fetch of /api/orbital per page view, shared by every ground-station
- * widget (the welcome banner and the four corners), plus a shared clock.
+ * One fetch of /api/orbital per page view for the ground station,
+ * plus a shared one-second clock.
  */
 export type OrbitalState =
   { status: 'loading' } | { status: 'ready'; data: OrbitalPayload } | { status: 'error' };

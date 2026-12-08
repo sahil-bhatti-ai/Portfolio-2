@@ -6,10 +6,8 @@
  * is the primary XSS defence.
  */
 const BLOB_ORIGIN = 'https://*.public.blob.vercel-storage.com';
-// Homepage ground station: NASA GIBS imagery, SatNOGS decoded frames and audio.
+// Homepage ground station: NASA GIBS imagery.
 const GIBS_ORIGIN = 'https://gibs.earthdata.nasa.gov';
-const SATNOGS_IMAGE_ORIGIN = 'https://s3.eu-central-1.wasabisys.com';
-const SATNOGS_AUDIO_ORIGIN = 'https://network-satnogs.freetls.fastly.net';
 const DEV = process.env.NODE_ENV !== 'production';
 
 function join(directives: Record<string, string[]>): string {
@@ -30,9 +28,7 @@ export function siteCsp(): string {
       BLOB_ORIGIN,
       'https://avatars.githubusercontent.com',
       GIBS_ORIGIN,
-      SATNOGS_IMAGE_ORIGIN,
     ],
-    'media-src': ["'self'", SATNOGS_AUDIO_ORIGIN],
     'font-src': ["'self'", 'data:'],
     'connect-src': ["'self'"],
     'frame-src': ["'self'", BLOB_ORIGIN],
@@ -50,7 +46,7 @@ export const baseHeaders: { key: string; value: string }[] = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+    value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()',
   },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Frame-Options', value: 'DENY' },
