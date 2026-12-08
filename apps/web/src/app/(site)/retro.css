@@ -1,147 +1,783 @@
-/* Public portfolio: a small, typeset directory on the old web. */
+/*
+ * Public site: Field Notes, set like a printed technical manual.
+ * Paper, ink and one highlighter (acid yellow). Arial Black for display, IBM Plex Mono
+ * (self-hosted) for technical labels, Helvetica for reading. Hairline rules, numbered
+ * sections with folios, registration marks. Admin pages keep the tokens in globals.css.
+ *
+ * Contrast (WCAG 2.1): ink/paper 15.4:1, muted/paper 6.3:1; dark: ink 14.6:1, muted 7.0:1.
+ * Acid is only ever a background under ink-coloured text (14.9:1).
+ */
+
+:root:has(.retro-site),
 .retro-site {
-  --measure: 48rem;
+  --bg: #f6f3e9;
+  --bg-subtle: #ece8da;
+  --fg: #21201a;
+  --muted: #5b584d;
+  --rule: #cdc7b4;
+  --accent: #21201a;
+  --accent-hover: #000;
+  --focus: #21201a;
+  --ok: #2c6a3f;
+  --badge-bg: #e6e1d0;
+  --acid: #edff68;
+  --on-acid: #21201a;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .12 0 0 0 0 .1 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --figure-blend: multiply;
+  --display: 'Arial Black', 'Arial Bold', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, 'Courier New', monospace;
+  --font-mono: var(--mono);
+}
+/* Layout tokens live on .retro-site alone, so the narrow-screen override below can win
+   (the colour block above is minified into :is(), which takes the higher specificity). */
+.retro-site {
+  --sheet: 72rem;
+  --measure: 46rem;
+  --col: 9rem;
+  --gutter: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):has(.retro-site),
+  :root:not([data-theme='light']) .retro-site {
+    --bg: #171612;
+    --bg-subtle: #211f1a;
+    --fg: #ece8da;
+    --muted: #a9a491;
+    --rule: #3d3a30;
+    --accent: #ece8da;
+    --accent-hover: #fff;
+    --focus: #edff68;
+    --ok: #8fcf9f;
+    --badge-bg: #2a2821;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .85 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --figure-blend: normal;
+  }
+}
+:root[data-theme='dark']:has(.retro-site),
+:root[data-theme='dark'] .retro-site {
+  --bg: #171612;
+  --bg-subtle: #211f1a;
+  --fg: #ece8da;
+  --muted: #a9a491;
+  --rule: #3d3a30;
+  --accent: #ece8da;
+  --accent-hover: #fff;
+  --focus: #edff68;
+  --ok: #8fcf9f;
+  --badge-bg: #2a2821;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .85 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --figure-blend: normal;
+}
+
+/* ---------- Base ---------- */
+
+.retro-site {
   min-height: 100svh;
-  padding: 0 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  line-height: 1.8;
+  background-color: var(--bg);
+  background-image: var(--grain);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
   font-feature-settings: normal;
+  -webkit-font-smoothing: antialiased;
 }
-.retro-site .site-header {
-  align-items: center;
-  padding-top: 2.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--fg);
-  font-size: 0.875rem;
-}
-.retro-site .site-header nav {
-  gap: 0.35rem 1rem;
-  font-size: 0.75rem;
-}
-.retro-site .directory-link::before {
-  content: '[';
-  color: var(--muted);
-}
-.retro-site .directory-link::after {
-  content: ']';
-  color: var(--muted);
+.retro-site .site-header,
+.retro-site .page,
+.retro-site .site-footer {
+  width: min(var(--sheet), 100% - 4rem);
+  margin-inline: auto;
 }
 .retro-site a {
+  color: var(--fg);
   text-decoration-line: underline;
+  text-decoration-thickness: 1px;
   text-decoration-color: currentColor;
   text-underline-offset: 0.2em;
 }
+/* The highlighter: the one place acid appears on interaction. */
 .retro-site a:hover {
-  background: var(--bg-subtle);
+  color: var(--on-acid);
+  background: var(--acid);
+  text-decoration-color: transparent;
 }
-.retro-site .site-header > a {
+.retro-site :focus-visible {
+  outline: 2px dashed var(--focus);
+  outline-offset: 3px;
+  border-radius: 0;
+}
+.retro-site ::selection {
+  background: var(--acid);
+  color: var(--on-acid);
+}
+.retro-site .meta,
+.retro-site .chip {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+.retro-site .chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   text-decoration: none;
 }
-.retro-site .page {
-  padding-top: 0.5rem;
-  overflow-wrap: anywhere;
+.retro-site a[href^='#content'] {
+  background: var(--acid);
+  color: var(--on-acid);
 }
+
+/* Page h1 on inner pages: display face, smaller than the homepage name. */
 .retro-site h1 {
-  font-family: var(--font-mono);
-  font-size: clamp(1.6rem, 5vw, 2.15rem);
-  line-height: 1.3;
-  letter-spacing: -0.065em;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
-.retro-site .file-label {
-  font-size: 0.7rem;
+.retro-site h2,
+.retro-site h3 {
+  font-weight: 700;
 }
-.retro-site .home-intro {
-  padding-bottom: 1.75rem;
-  border-bottom: 1px dotted var(--muted);
-}
-.retro-site .home-intro h1::after {
-  content: ' _';
-  color: var(--muted);
-}
-.retro-site .home-intro > p:not(.meta) {
-  max-width: 42rem;
-  font-size: 1rem;
-  line-height: 1.7;
-}
-.retro-site .section-heading {
+
+/* ---------- Header ---------- */
+
+.retro-site .site-header {
   display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  margin-bottom: 1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding-top: 0.75rem;
+  border-bottom: 1px solid var(--fg);
 }
-.retro-site .section-heading::after {
-  content: '';
-  flex: 1;
-  border-bottom: 1px dotted var(--rule);
-}
-.retro-site .section-heading > span {
-  color: var(--muted);
+.retro-site .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-family: var(--mono);
   font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.retro-site .brand-mark {
+  width: 1rem;
+  height: 1rem;
+  background: radial-gradient(circle, var(--acid) 0 28%, var(--fg) 30%);
+}
+.retro-site .brand-sub {
+  color: var(--muted);
   font-weight: 400;
 }
-.retro-site .meta {
-  font-size: 0.7rem;
+.retro-site .brand:hover .brand-sub {
+  color: inherit;
 }
+.retro-site .site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+}
+.retro-site .site-header nav a,
+.retro-site .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.retro-site .site-header nav .nav-cv {
+  padding-inline: 0.45rem;
+  background: linear-gradient(var(--acid), var(--acid)) center / 100% 1.7em no-repeat;
+  color: var(--on-acid);
+}
+.retro-site .theme-toggle {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+.retro-site .theme-toggle:hover {
+  color: var(--fg);
+}
+
+/* ---------- Page and footer ---------- */
+
+.retro-site .page {
+  counter-reset: figure table;
+  overflow-wrap: break-word;
+  padding-top: 0.5rem;
+}
+/* Inner pages: one readable column, indented to the section-text line like a manual. */
+.retro-site .page > :not(.home) {
+  max-width: var(--measure);
+}
+@media (min-width: 900px) {
+  .retro-site .page > :not(.home) {
+    margin-left: calc(var(--col) + var(--gutter));
+  }
+}
+.retro-site .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 1.5rem;
+  margin-top: 6rem;
+  margin-bottom: 2rem;
+  border-top: 2px solid var(--fg);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.retro-site .site-footer p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  min-height: 44px;
+}
+.retro-site .site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---------- Homepage: hero ---------- */
+
+.retro-site .hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 2rem 3rem;
+  padding: 4.5rem 0 3.5rem;
+  border-bottom: 1px solid var(--fg);
+}
+/* Registration marks: the corners a printer lines plates up against. */
+.retro-site .hero::before,
+.retro-site .hero::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  width: 22px;
+  height: 22px;
+  background:
+    radial-gradient(circle closest-side, transparent 5.5px, var(--fg) 6px 6.8px, transparent 7.3px),
+    linear-gradient(var(--fg), var(--fg)) center / 1px 100% no-repeat,
+    linear-gradient(var(--fg), var(--fg)) center / 100% 1px no-repeat;
+}
+.retro-site .hero::before {
+  left: -2.25rem;
+}
+.retro-site .hero::after {
+  right: -2.25rem;
+}
+.retro-site .label {
+  margin-bottom: 1.1rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.retro-site .hero-name {
+  font-size: clamp(3.4rem, 9.5vw, 7.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+}
+.retro-site .hero-name > span {
+  display: block;
+}
+.retro-site .hero-lede {
+  max-width: 31ch;
+  margin: 1.75rem 0 2rem;
+  font-size: clamp(1.15rem, 2vw, 1.375rem);
+  line-height: 1.42;
+}
+.retro-site .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.retro-site .hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.retro-site .cta {
+  gap: 0.8rem;
+  min-height: 48px !important;
+  padding: 0 1.1rem;
+  border: 1px solid var(--fg);
+  background: var(--fg);
+  color: var(--bg) !important;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+.retro-site .cta:hover {
+  background: var(--acid);
+  border-color: var(--on-acid);
+  color: var(--on-acid) !important;
+}
+/* The arrow moves toward where the link goes: the only hover motion on the page. */
+.retro-site .cta span {
+  transition: transform 160ms ease-out;
+}
+.retro-site .cta:hover span {
+  transform: translateX(3px);
+}
+.retro-site .spec {
+  align-self: end;
+  border-top: 2px solid var(--fg);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.retro-site .spec > div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.retro-site .spec dt {
+  padding-top: 0.2em;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.retro-site .spec li + li {
+  margin-top: 0.3rem;
+}
+
+/* ---------- Homepage: numbered sections ---------- */
+
+.retro-site .sec {
+  margin-top: 4.5rem;
+}
+.retro-site .sec-head {
+  display: grid;
+  grid-template-columns: var(--col) 1fr auto;
+  column-gap: var(--gutter);
+  align-items: baseline;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid var(--fg);
+}
+.retro-site .sec-head h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  scroll-margin-top: 1.5rem;
+}
+.retro-site .sec-num,
+.retro-site .sec-folio,
+.retro-site .row-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.retro-site .sec-body,
+.retro-site .more,
+.retro-site .next-body,
+.retro-site .bench-sub,
+.retro-site .bench-source {
+  margin-left: calc(var(--col) + var(--gutter));
+  max-width: var(--measure);
+}
+.retro-site .more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Expandable project rows (native <details>). */
+.retro-site .row {
+  border-bottom: 1px solid var(--rule);
+}
+.retro-site .row summary {
+  display: grid;
+  grid-template-columns: var(--col) 1fr auto 1.25rem;
+  column-gap: var(--gutter);
+  align-items: baseline;
+  min-height: 44px;
+  padding: 1rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+.retro-site .row summary::-webkit-details-marker {
+  display: none;
+}
+.retro-site .row-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.retro-site .row summary:hover .row-title {
+  background: var(--acid);
+  color: var(--on-acid);
+}
+.retro-site .row-tag {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* + turns into ×: the row's state, shown by the one moving part. */
+.retro-site .row-toggle {
+  position: relative;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(var(--fg), var(--fg)) center / 100% 1.5px no-repeat,
+    linear-gradient(var(--fg), var(--fg)) center / 1.5px 100% no-repeat;
+  transition: transform 180ms ease-out;
+}
+.retro-site .row[open] .row-toggle {
+  transform: rotate(45deg);
+}
+.retro-site .row-body {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-left: calc(var(--col) + var(--gutter));
+  padding-bottom: 1.75rem;
+}
+.retro-site .row-body:not(:has(.row-fig)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.retro-site .row-text {
+  max-width: var(--measure);
+}
+.retro-site .row-text > * + * {
+  margin-top: 0.6rem;
+}
+.retro-site .row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+}
+.retro-site .row-fig {
+  margin: 0;
+}
+/* Data figures print onto the paper (multiply) but are never re-screened: they must stay legible. */
+.retro-site .row-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: #fff;
+  mix-blend-mode: var(--figure-blend);
+}
+.retro-site .row-fig figcaption {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+.retro-site .row-fig figcaption::before {
+  content: 'Fig. ' counter(figure) ' — ';
+  font-weight: 600;
+}
+
+/* From the workbench. */
+.retro-site .bench {
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.retro-site .bench-item {
+  display: grid;
+  grid-template-columns: var(--col) minmax(0, 1fr) 15rem;
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding: 0.9rem 0 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.retro-site .bench-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.retro-site .bench-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 56ch;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.retro-site .bench-meta {
+  display: grid;
+  justify-items: end;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.retro-site .bench-sub {
+  margin-top: 2.25rem;
+  margin-bottom: 0.25rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.retro-site .bench-source {
+  margin-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+/* Ledger tables: log and activity, dated in the margin column. */
+.retro-site .ledger {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--rule);
+}
+.retro-site .ledger td {
+  padding: 0.6rem var(--gutter) 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+}
+.retro-site .ledger td:last-child {
+  padding-right: 0;
+}
+.retro-site .ledger td:first-child {
+  width: calc(var(--col) + var(--gutter));
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.retro-site .ledger td:nth-child(2):not(:last-child) {
+  width: 11rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.retro-site .ledger td:nth-child(3) {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+/* The single action. */
+.retro-site .next .next-body > p:first-child {
+  margin-bottom: 1.25rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.retro-site .next .or {
+  color: var(--muted);
+}
+
+/* Appendix: after the action, set off like the back matter of a manual. */
+.retro-site .appendix {
+  margin-top: 7rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--rule);
+}
+.retro-site .appendix .sec-head {
+  border-bottom-width: 1px;
+}
+.retro-site .appendix .sec-head h2 {
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+}
+.retro-site .appendix .orb-intro {
+  margin: 0 0 1.25rem calc(var(--col) + var(--gutter));
+}
+.retro-site .appendix .orb-beacon {
+  margin-bottom: 1.5rem;
+}
+/* Four instruments as a 2 × 2 plate on the wide sheet (auto-fit would leave one orphan). */
+@media (min-width: 900px) {
+  .retro-site .appendix .orb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .retro-site .appendix .orb-beacon,
+  .retro-site .appendix .orb-grid {
+    max-width: 52rem;
+    margin-left: calc(var(--col) + var(--gutter));
+  }
+}
+/* Satellite imagery gets a halftone screen, like a photo plate printed in one ink. */
+.retro-site .appendix .orb-frame:not(.orb-scope) {
+  isolation: isolate;
+}
+.retro-site .appendix .orb-frame:not(.orb-scope) img {
+  filter: grayscale(1) contrast(1.15);
+}
+.retro-site .appendix .orb-frame:not(.orb-scope)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 1.25px, var(--bg) 1.9px) 0 0 / 4px 4px;
+  opacity: 0.4;
+}
+
+/* ---------- Long-form pages ---------- */
+
 .retro-site .prose {
-  line-height: 1.85;
+  line-height: 1.65;
+}
+.retro-site .prose h2,
+.retro-site .prose h3 {
+  font-family: var(--sans);
+  letter-spacing: -0.01em;
 }
 .retro-site .prose pre,
 .retro-site .prose :not(pre) > code {
   border-radius: 0;
+  font-family: var(--mono);
 }
 .retro-site article {
-  border-top-style: dotted;
+  border-top-style: solid;
 }
-.retro-site article h3 a {
-  color: var(--accent);
-}
-.retro-site .site-footer {
-  margin-top: 4rem;
-  padding-bottom: 2rem;
-  border-top: 1px solid var(--fg);
-}
-.retro-site .footer-note {
-  flex-basis: 100%;
-  margin-bottom: 0.5rem;
-}
-.retro-site button[data-testid='theme-toggle'] {
-  border: 1px solid var(--rule);
-  border-radius: 0;
-  padding: 0.1rem 0.4rem;
-}
-@media (max-width: 639px) {
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 899px) {
   .retro-site {
-    padding: 0 1.15rem;
-    font-size: 0.8125rem;
+    --col: 2.5rem;
+    --gutter: 0.75rem;
   }
+  .retro-site .hero {
+    grid-template-columns: 1fr;
+    padding-top: 3rem;
+  }
+  .retro-site .hero::before,
+  .retro-site .hero::after {
+    display: none;
+  }
+  .retro-site .sec-body,
+  .retro-site .more,
+  .retro-site .next-body,
+  .retro-site .bench-sub,
+  .retro-site .bench-source,
+  .retro-site .row-body,
+  .retro-site .appendix .orb-intro {
+    margin-left: 0;
+  }
+  .retro-site .row-body {
+    grid-template-columns: 1fr;
+  }
+  .retro-site .row summary {
+    grid-template-columns: var(--col) 1fr 1.25rem;
+  }
+  .retro-site .row-tag {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .retro-site .row-toggle {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .retro-site .bench-item {
+    grid-template-columns: var(--col) minmax(0, 1fr);
+  }
+  .retro-site .bench-meta {
+    grid-column: 2;
+    justify-items: start;
+    margin-top: 0.35rem;
+  }
+  .retro-site .ledger td:first-child {
+    width: 6.75rem;
+  }
+  .retro-site .ledger tr:has(td:nth-child(3)) {
+    display: grid;
+    grid-template-columns: 6.75rem 1fr;
+    border-bottom: 1px solid var(--rule);
+  }
+  .retro-site .ledger tr:has(td:nth-child(3)) td {
+    border-bottom: 0;
+    width: auto;
+  }
+  .retro-site .ledger tr:has(td:nth-child(3)) td:nth-child(3) {
+    grid-column: 2;
+    padding-top: 0;
+  }
+}
+@media (max-width: 559px) {
   .retro-site .site-header,
   .retro-site .page,
   .retro-site .site-footer {
-    padding-left: 0;
-    padding-right: 0;
-  }
-  .retro-site .site-header {
-    padding-top: 1.5rem;
-    gap: 0.85rem;
+    width: calc(100% - 2.5rem);
   }
   .retro-site .site-header nav {
-    width: 100%;
-    gap: 0.45rem 0.8rem;
+    gap: 0 0.7rem;
   }
-  .retro-site .home-index {
-    padding-top: 1.5rem;
+  .retro-site .site-header nav a,
+  .retro-site .theme-toggle {
+    letter-spacing: 0.02em;
+  }
+  .retro-site .sec-head {
+    grid-template-columns: auto 1fr;
+  }
+  .retro-site .sec-head h2 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .retro-site .sec-folio {
+    justify-self: end;
   }
 }
+
+/* ---------- Print: it is a manual, after all ---------- */
+
 @media print {
   .retro-site {
+    background: none;
     font-size: 10pt;
-    padding: 0;
   }
   .retro-site .site-header nav,
-  .retro-site .site-footer {
+  .retro-site .site-footer,
+  .retro-site .appendix,
+  .retro-site .hero::before,
+  .retro-site .hero::after {
     display: none;
+  }
+  .retro-site .row-body {
+    display: grid !important;
   }
 }

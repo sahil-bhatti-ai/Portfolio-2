@@ -14,6 +14,28 @@ test.describe('public site', () => {
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
   });
 
+  test('home reads as one document that ends in the CV, with the ground station after it', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 2, name: 'From the workbench' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'pytest-asyncio #1444' })).toBeVisible();
+    const cv = page.getByRole('link', { name: /View CV/ });
+    await expect(cv).toHaveCount(2);
+    const order = await page.evaluate(() => {
+      const top = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top;
+      return { next: top('#next'), appendix: top('#ground-station') };
+    });
+    expect(order.appendix).toBeGreaterThan(order.next);
+    // Self-hosted IBM Plex Mono actually loads.
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(() =>
+        [...document.fonts].some((f) => /Plex/i.test(f.family) && f.status === 'loaded'),
+      ),
+    ).toBe(true);
+  });
+
   test('navigation reaches every section', async ({ page }) => {
     await page.goto('/');
     for (const [label, path, heading] of [
@@ -40,7 +62,7 @@ test.describe('public site', () => {
     await page.getByTestId('theme-toggle').click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(20, 20, 19)');
+    expect(bg).toBe('rgb(23, 22, 18)');
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'dark');
     await page.getByTestId('theme-toggle').click();

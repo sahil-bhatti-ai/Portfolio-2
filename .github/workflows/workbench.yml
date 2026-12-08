@@ -1,0 +1,55 @@
+name: Workbench data
+
+# Refreshes apps/web/src/data/workbench.json ("From the workbench" on the homepage)
+# from the GitHub API. The site stays static: the browser never calls GitHub.
+# A commit is made only when the data changed; that push is what Vercel deploys.
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # daily, 03:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: workbench
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch from GitHub
+        run: pnpm --filter @bysahil/web exec tsx scripts/fetch-workbench.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit if changed
+        id: commit
+        run: |
+          if git diff --quiet -- apps/web/src/data/workbench.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pnpm exec prettier --write apps/web/src/data/workbench.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apps/web/src/data/workbench.json
+          git commit -m 'Refresh workbench data [skip ci]'
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # Optional: if Vercel does not build commits made by the Actions bot, add a Deploy Hook
+      # (Vercel → Project → Settings → Git → Deploy Hooks) as the VERCEL_DEPLOY_HOOK secret.
+      - name: Trigger Vercel deploy hook
+        if: steps.commit.outputs.changed == 'true' && env.HOOK != ''
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$HOOK" > /dev/null
