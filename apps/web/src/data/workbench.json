@@ -1,0 +1,70 @@
+{
+  "updatedAt": "2026-12-08",
+  "user": "sahil-bhatti-ai",
+  "selected": [
+    {
+      "kind": "repo",
+      "name": "sahil-bhatti-ai/verifiable-eval-claims",
+      "url": "https://github.com/sahil-bhatti-ai/verifiable-eval-claims",
+      "description": "PyTorch demo: ML evaluation flaws that pass hash checks (work in progress)",
+      "language": "Python",
+      "pushedAt": "2026-10-31"
+    },
+    {
+      "kind": "repo",
+      "name": "sahil-bhatti-ai/api-reliability-framework",
+      "url": "https://github.com/sahil-bhatti-ai/api-reliability-framework",
+      "description": "Python API Test Automation and Reliability Framework with pytest, YAML/JSON test definitions, REST API testing, PostgreSQL validation, failure classification, defect reports, Docker Compose, and GitHub Actions CI.",
+      "language": "Python",
+      "pushedAt": "2026-06-26"
+    },
+    {
+      "kind": "pr",
+      "name": "pytest-dev/pytest-asyncio",
+      "url": "https://github.com/pytest-dev/pytest-asyncio/pull/1444",
+      "number": 1444,
+      "title": "Set default asyncio fixture loop scope to function",
+      "state": "open",
+      "milestone": "v2.0",
+      "updatedAt": "2026-11-20"
+    }
+  ],
+  "activity": [
+    {
+      "date": "2026-11-20",
+      "verb": "PR #1444 · open",
+      "repo": "pytest-dev/pytest-asyncio",
+      "url": "https://github.com/pytest-dev/pytest-asyncio/pull/1444"
+    },
+    {
+      "date": "2026-10-31",
+      "verb": "push",
+      "repo": "sahil-bhatti-ai/verifiable-eval-claims",
+      "url": "https://github.com/sahil-bhatti-ai/verifiable-eval-claims"
+    },
+    {
+      "date": "2026-10-11",
+      "verb": "push",
+      "repo": "sahil-bhatti-ai/ecommerce-rag-support-assistant",
+      "url": "https://github.com/sahil-bhatti-ai/ecommerce-rag-support-assistant"
+    },
+    {
+      "date": "2026-10-11",
+      "verb": "push",
+      "repo": "sahil-bhatti-ai/jobtrack-crm",
+      "url": "https://github.com/sahil-bhatti-ai/jobtrack-crm"
+    },
+    {
+      "date": "2026-06-26",
+      "verb": "push",
+      "repo": "sahil-bhatti-ai/api-reliability-framework",
+      "url": "https://github.com/sahil-bhatti-ai/api-reliability-framework"
+    },
+    {
+      "date": "2026-06-21",
+      "verb": "push",
+      "repo": "sahil-bhatti-ai/linux-system-test-framework",
+      "url": "https://github.com/sahil-bhatti-ai/linux-system-test-framework"
+    }
+  ]
+}

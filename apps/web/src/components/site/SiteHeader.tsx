@@ -12,20 +12,20 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="site-header mx-auto flex max-w-measure flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-4 pt-6 pb-4 sm:px-0 sm:pt-10">
-      <Link
-        href="/"
-        aria-label="Sahil Bhatti"
-        className="flex items-center gap-2 self-center font-semibold text-fg no-underline hover:text-accent"
-      >
-        <span aria-hidden="true">~/</span> bysahil.dev
+    <header className="site-header">
+      <Link href="/" aria-label="Sahil Bhatti" className="brand">
+        <span className="brand-mark" aria-hidden="true" />
+        <span aria-hidden="true">
+          Sahil Bhatti <span className="brand-sub">/ Field Notes</span>
+        </span>
       </Link>
-      <nav
-        aria-label="Main"
-        className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.95rem]"
-      >
+      <nav aria-label="Main">
         {NAV.map((item) => (
-          <Link key={item.href} href={item.href} className="directory-link">
+          <Link
+            key={item.href}
+            href={item.href}
+            className={item.href === '/cv' ? 'nav-cv' : undefined}
+          >
             {item.label}
           </Link>
         ))}

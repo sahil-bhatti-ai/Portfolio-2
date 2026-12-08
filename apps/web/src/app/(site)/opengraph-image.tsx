@@ -5,5 +5,5 @@ export const contentType = 'image/png';
 export const alt = 'Sahil Bhatti — Machine learning and AI security';
 
 export default function Image() {
-  return ogImage({ title: 'Machine learning and AI security', label: 'bysahil.dev' });
+  return ogImage({ title: 'Machine learning and AI security', label: 'Homepage' });
 }

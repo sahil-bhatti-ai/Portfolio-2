@@ -38,11 +38,11 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="meta cursor-pointer rounded px-1 hover:text-fg"
+      className="meta theme-toggle cursor-pointer rounded px-1 hover:text-fg"
       aria-label={theme ? `Switch to ${next} theme` : 'Toggle colour theme'}
       data-testid="theme-toggle"
     >
-      {theme === 'dark' ? '☾ dark' : theme === 'light' ? '☀ light' : '◐ theme'}
+      {theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : 'Theme'}
     </button>
   );
 }

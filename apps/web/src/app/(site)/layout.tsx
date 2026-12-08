@@ -16,7 +16,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <SiteHeader />
-      <main id="content" className="page mx-auto max-w-measure px-4 sm:px-0">
+      <main id="content" className="page">
         {children}
       </main>
       <SiteFooter />
