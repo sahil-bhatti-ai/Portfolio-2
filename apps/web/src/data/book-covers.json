@@ -1,0 +1,122 @@
+{
+  "atomic-habits": {
+    "src": "/bookshelf/covers/atomic-habits.webp",
+    "width": 369,
+    "height": 500,
+    "color": "#ede6e0",
+    "accent": "#ab7b54",
+    "pages": 322,
+    "source": "openlibrary:12539702",
+    "key": "search:atomic habits|james clear"
+  },
+  "deep-work": {
+    "src": "/bookshelf/covers/deep-work.webp",
+    "width": 331,
+    "height": 500,
+    "color": "#e1ba0d",
+    "accent": "#9b8322",
+    "pages": 302,
+    "source": "openlibrary:7988607",
+    "key": "search:deep work|cal newport"
+  },
+  "designing-data-intensive-applications": {
+    "src": "/bookshelf/covers/designing-data-intensive-applications.webp",
+    "width": 381,
+    "height": 500,
+    "color": "#e11836",
+    "accent": "#e793a1",
+    "pages": 618,
+    "source": "openlibrary:8434671",
+    "key": "search:designing data-intensive applications|martin kleppmann"
+  },
+  "hands-on-machine-learning": {
+    "src": "/bookshelf/covers/hands-on-machine-learning.webp",
+    "width": 381,
+    "height": 500,
+    "color": "#fcfcfc",
+    "accent": null,
+    "pages": 856,
+    "source": "openlibrary:9388208",
+    "key": "search:hands-on machine learning with scikit-learn, keras, and tensorflow|aurélien géron"
+  },
+  "man-s-search-for-meaning": {
+    "src": "/bookshelf/covers/man-s-search-for-meaning.webp",
+    "width": 333,
+    "height": 500,
+    "color": "#e7a282",
+    "accent": null,
+    "pages": 192,
+    "source": "openlibrary:11203708",
+    "key": "search:man's search for meaning|viktor e. frankl"
+  },
+  "sapiens": {
+    "src": "/bookshelf/covers/sapiens.webp",
+    "width": 326,
+    "height": 500,
+    "color": "#fdfaf9",
+    "accent": "#ce6c5c",
+    "pages": 456,
+    "source": "openlibrary:8634250",
+    "key": "search:sapiens|yuval noah harari"
+  },
+  "surely-you-re-joking-mr-feynman": {
+    "src": "/bookshelf/covers/surely-you-re-joking-mr-feynman.webp",
+    "width": 260,
+    "height": 400,
+    "color": "#8cc5d5",
+    "accent": "#b4c482",
+    "pages": 352,
+    "source": "openlibrary:14766391",
+    "key": "search:surely you're joking, mr. feynman!|richard p. feynman"
+  },
+  "the-alignment-problem": {
+    "src": "/bookshelf/covers/the-alignment-problem.webp",
+    "width": 344,
+    "height": 500,
+    "color": "#97d5dc",
+    "accent": "#f1a49e",
+    "pages": 356,
+    "source": "openlibrary:10678431",
+    "key": "search:the alignment problem|brian christian"
+  },
+  "the-art-of-doing-science-and-engineering": {
+    "src": "/bookshelf/covers/the-art-of-doing-science-and-engineering.webp",
+    "width": 405,
+    "height": 500,
+    "color": "#082011",
+    "accent": "#6e5f31",
+    "pages": 376,
+    "source": "openlibrary:14153910",
+    "key": "search:the art of doing science and engineering|richard hamming"
+  },
+  "the-pragmatic-programmer": {
+    "src": "/bookshelf/covers/the-pragmatic-programmer.webp",
+    "width": 382,
+    "height": 500,
+    "color": "#262226",
+    "accent": null,
+    "pages": 352,
+    "source": "openlibrary:10143650",
+    "key": "search:the pragmatic programmer|david thomas and andrew hunt"
+  },
+  "the-psychology-of-money": {
+    "src": "/bookshelf/covers/the-psychology-of-money.webp",
+    "width": 319,
+    "height": 500,
+    "color": "#fcfdfc",
+    "accent": null,
+    "pages": 272,
+    "source": "openlibrary:10389354",
+    "key": "search:the psychology of money|morgan housel"
+  },
+  "thinking-fast-and-slow": {
+    "src": "/bookshelf/covers/thinking-fast-and-slow.webp",
+    "width": 386,
+    "height": 500,
+    "color": "#fefbf5",
+    "accent": null,
+    "pages": 528,
+    "source": "openlibrary:13290711",
+    "key": "search:thinking, fast and slow|daniel kahneman"
+  }
+}

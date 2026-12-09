@@ -218,12 +218,13 @@
   overflow-wrap: break-word;
   padding-top: 0.5rem;
 }
-/* Inner pages: one readable column, indented to the section-text line like a manual. */
-.retro-site .page > :not(.home) {
+/* Inner pages: one readable column, indented to the section-text line like a manual.
+   .wide pages (the bookshelf) span the sheet and indent their own text. */
+.retro-site .page > :not(.home, .wide) {
   max-width: var(--measure);
 }
 @media (min-width: 900px) {
-  .retro-site .page > :not(.home) {
+  .retro-site .page > :not(.home, .wide) {
     margin-left: calc(var(--col) + var(--gutter));
   }
 }
@@ -752,6 +753,18 @@
   }
   .retro-site .sec-folio {
     justify-self: end;
+  }
+}
+
+/* Phones: the seven nav items don't fit one line (they need about 405 px), so they are set in
+   two aligned rows, like a contents block, rather than wrapping a stray pair onto a third. */
+@media (max-width: 459px) {
+  .retro-site .site-header nav {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    justify-items: start;
+    width: 100%;
   }
 }
 

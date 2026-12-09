@@ -1,0 +1,762 @@
+/*
+ * The bookshelf, drawn like a plate in the manual: an ink bookcase with hatched boards (a
+ * section cut), spines printed in each cover's colours on the paper's grain, and one card.
+ *
+ * Motion, all transform and opacity: the boards draw in, the books drop onto them one after
+ * another, a spine lifts under the pointer, and a book taken down turns its cover to you
+ * (flight.ts). With reduced motion, the shelf and the card only fade.
+ */
+
+/* ---------- Page ---------- */
+
+.retro-site .bookshelf {
+  --shelf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root:has(.bookshelf) {
+  scrollbar-gutter: stable;
+}
+/* The page behind an open card stays put. */
+:root:has(.book-dialog[open]) {
+  overflow: hidden;
+}
+
+.retro-site .bookshelf-intro {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+}
+@media (min-width: 900px) {
+  .retro-site .bookshelf-intro {
+    margin-left: calc(var(--col) + var(--gutter));
+  }
+}
+.retro-site .bookshelf-intro > * {
+  animation: shelf-rise 640ms var(--shelf-ease) both;
+}
+.retro-site .bookshelf-intro > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.retro-site .bookshelf-intro > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.retro-site .bookshelf-intro > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.retro-site .bookshelf h1 {
+  font-size: clamp(2.6rem, 7vw, 4.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+.retro-site .bookshelf-lede {
+  max-width: 34ch;
+  margin-top: 1.25rem;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  line-height: 1.45;
+}
+.retro-site .shelf-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.75rem;
+  max-width: 36rem;
+  margin-top: 2rem;
+  padding-top: 0.85rem;
+  border-top: 2px solid var(--fg);
+}
+.retro-site .shelf-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.retro-site .shelf-stats dt {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.retro-site .shelf-stats dd {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.retro-site .bookshelf-empty {
+  margin-top: 3rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- The bookcase ---------- */
+
+.retro-site .shelf-fig {
+  position: relative;
+  margin: 2.25rem 0 0;
+}
+/* Registration marks above the plate, as on the homepage hero. */
+@media (min-width: 900px) {
+  .retro-site .shelf-fig::before,
+  .retro-site .shelf-fig::after {
+    content: '';
+    position: absolute;
+    top: -0.25rem;
+    width: 22px;
+    height: 22px;
+    background:
+      radial-gradient(
+        circle closest-side,
+        transparent 5.5px,
+        var(--fg) 6px 6.8px,
+        transparent 7.3px
+      ),
+      linear-gradient(var(--fg), var(--fg)) center / 1px 100% no-repeat,
+      linear-gradient(var(--fg), var(--fg)) center / 100% 1px no-repeat;
+  }
+  .retro-site .shelf-fig::before {
+    left: -2.25rem;
+  }
+  .retro-site .shelf-fig::after {
+    right: -2.25rem;
+  }
+}
+
+.retro-site .shelf {
+  --row: 18.5rem; /* one shelf, board included */
+  --plank: 0.9rem; /* the board */
+  --head: 1.6rem; /* air above the tallest book */
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0 1.25rem;
+  list-style: none;
+  border-inline: 3px solid var(--fg);
+}
+/* Every row is exactly --row tall, so one repeating band draws every board. The board is
+   hatched like a cut section; a heavy rule on top, a hairline under. */
+.retro-site .shelf::before,
+.retro-site .shelf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  animation: shelf-board 820ms var(--shelf-ease) both;
+}
+.retro-site .shelf::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--fg) 50%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+  mask: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--row) - var(--plank)),
+    #000 calc(var(--row) - var(--plank)) var(--row)
+  );
+}
+.retro-site .shelf::after {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--row) - var(--plank)),
+    var(--fg) calc(var(--row) - var(--plank)) calc(var(--row) - var(--plank) + 3px),
+    transparent calc(var(--row) - var(--plank) + 3px) calc(var(--row) - 1px),
+    var(--fg) calc(var(--row) - 1px) var(--row)
+  );
+}
+
+.retro-site .shelf-slot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  height: var(--row);
+  padding-bottom: var(--plank);
+  margin-right: 2px;
+  /* Books drop onto the board one after another, once the boards are up. */
+  animation: shelf-drop 700ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+  animation-delay: calc(260ms + min(var(--i), 28) * 45ms);
+}
+
+/* ---------- Spines (on the shelf, and on the side of the book in the card) ---------- */
+
+.retro-site .spine,
+.retro-site .book3d-spine {
+  --k: 1; /* lettering scale: the card's spine face is drawn larger, then scaled down */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.5rem / var(--k));
+  padding: calc(0.8rem / var(--k)) 0 calc(0.6rem / var(--k));
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  color: var(--ink);
+  background-color: var(--c);
+  /* Grain of the paper it's printed on, and the round of the spine catching the light. */
+  background-image:
+    var(--grain),
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.16),
+      transparent 20%,
+      rgb(255 255 255 / 0.1) 46%,
+      transparent 68%,
+      rgb(0 0 0 / 0.12)
+    );
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
+  font: inherit;
+  text-decoration: none;
+}
+.retro-site .spine {
+  --lift: 0px;
+  width: var(--t);
+  height: calc((var(--row) - var(--plank) - var(--head)) * var(--hf));
+  cursor: pointer;
+  transform: translateY(var(--lift));
+  transition: transform 260ms var(--shelf-ease);
+}
+@media (hover: hover) {
+  .retro-site .spine:hover {
+    --lift: -12px;
+  }
+}
+.retro-site .spine:focus-visible {
+  --lift: -12px;
+  outline: 2px dashed var(--focus);
+  outline-offset: 3px;
+}
+.retro-site .spine:active {
+  --lift: -7px;
+}
+/* Its book is off the shelf, on the card: leave the gap. */
+.retro-site .spine[data-out] {
+  opacity: 0;
+  transition: none;
+}
+.retro-site .spine-title,
+.retro-site .spine-author {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 0;
+}
+/* Lettering is set to the room the spine has: across it (thickness, in lines) and down it
+   (what's left after the author, per character), between 0.6 and 1 rem; on the shelf it
+   follows the breakpoint's row height. The card's spine face copies the result (flight.ts). */
+.retro-site .spine {
+  --avail: calc(
+    (var(--row) - var(--plank) - var(--head)) * var(--hf) - 2.7rem - var(--al) * 0.37rem
+  );
+  --title-size: clamp(
+    0.6rem,
+    min((var(--t) - 14px) / (var(--lines) * 1.08), var(--avail) / (var(--tl) * 0.68)),
+    1rem
+  );
+  --title-max: var(--avail);
+}
+.retro-site .book3d {
+  --title-size: 0.8rem;
+  --title-max: 12rem;
+}
+.retro-site .spine-title {
+  flex: 0 1 auto;
+  max-height: calc(var(--title-max) / var(--k));
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: calc(var(--title-size) / var(--k));
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+/* Lines are split in bookshelf.ts (balanced, fewest that fit); each is clipped as a safeguard. */
+.retro-site .spine-line {
+  display: block;
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.retro-site .spine-author {
+  flex: 0 0 auto;
+  max-height: 42%;
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: calc(0.58rem / var(--k));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+/* The publisher's mark at the foot. */
+.retro-site .spine-mark {
+  flex: none;
+  width: calc(7px / var(--k));
+  height: calc(7px / var(--k));
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+/* A bookend holds the row up after the last book. */
+.retro-site .shelf-bookend {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 2.25rem;
+  height: calc(var(--row) * 0.42);
+  margin: 0 0 var(--plank) 2px;
+  background:
+    linear-gradient(var(--fg), var(--fg)) left bottom / 4px 100% no-repeat,
+    linear-gradient(var(--fg), var(--fg)) left bottom / 100% 4px no-repeat;
+  animation: shelf-drop 700ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+  animation-delay: calc(260ms + min(var(--i), 28) * 45ms);
+}
+
+/* ---------- Caption and phones ---------- */
+
+.retro-site .shelf-fig figcaption {
+  margin-top: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+}
+.retro-site .shelf-fig figcaption::before {
+  content: 'Fig. ' counter(figure) ' — ';
+  font-weight: 600;
+}
+.retro-site .hint-narrow {
+  display: none;
+}
+
+/* Phones: one long shelf you swipe along, the books at least 44 px wide to tap. */
+@media (max-width: 639px) {
+  .retro-site .shelf-scroll {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 2rem;
+    scrollbar-width: none;
+  }
+  .retro-site .shelf-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .retro-site .shelf {
+    --row: 18rem;
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: 100%;
+  }
+  .retro-site .shelf-slot {
+    scroll-snap-align: start;
+  }
+  .retro-site .spine {
+    width: max(44px, var(--t));
+  }
+  .retro-site .hint-wide {
+    display: none;
+  }
+  .retro-site .hint-narrow {
+    display: inline;
+  }
+}
+@media (max-width: 559px) {
+  .retro-site .shelf-scroll {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
+  }
+}
+
+/* ---------- Index ---------- */
+
+.retro-site .bookshelf-index .stars {
+  font-size: 0.85rem;
+}
+.retro-site .index-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  margin-block: -0.6rem;
+  text-decoration: none;
+}
+.retro-site .index-link .index-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.retro-site .index-link:hover .index-title {
+  text-decoration-color: transparent;
+}
+.retro-site .index-author {
+  color: var(--muted);
+}
+.retro-site .index-link:hover .index-author {
+  color: inherit;
+}
+
+/* ---------- Stars ---------- */
+
+.retro-site .stars {
+  display: inline-flex;
+  gap: 0.06em;
+  font-family: var(--sans);
+  line-height: 1;
+  white-space: nowrap;
+}
+.retro-site .star {
+  position: relative;
+  display: inline-block;
+  color: color-mix(in srgb, var(--fg) 20%, transparent);
+}
+.retro-site .star[data-fill='full'] {
+  color: var(--fg);
+}
+.retro-site .star[data-fill='half']::after {
+  content: '★';
+  position: absolute;
+  inset: 0;
+  color: var(--fg);
+  clip-path: inset(0 50% 0 0);
+}
+
+/* ---------- The card ---------- */
+
+.retro-site .book-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.retro-site .book-dialog[open] {
+  display: flex;
+}
+.retro-site .book-dialog::backdrop {
+  background: transparent;
+}
+.retro-site .book-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(18 17 13 / 0.5);
+}
+:root[data-theme='dark'] .retro-site .book-scrim {
+  background: rgb(0 0 0 / 0.66);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .retro-site .book-scrim {
+    background: rgb(0 0 0 / 0.66);
+  }
+}
+
+.retro-site .book-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'bar bar'
+    'book text';
+  gap: 1.5rem clamp(1.5rem, 4vw, 2.75rem);
+  width: min(50rem, 100%);
+  margin: auto; /* centres, and still scrolls from the top when taller than the screen */
+  padding: 0.5rem clamp(1.25rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 2.5rem);
+}
+.retro-site .book-card-surface {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg);
+  background-image: var(--grain);
+  border: 2px solid var(--fg);
+  box-shadow: 0 32px 80px -36px rgb(0 0 0 / 0.55);
+}
+.retro-site .book-card > :not(.book-card-surface) {
+  position: relative;
+}
+.retro-site .book-card-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--fg);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.retro-site .book-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -0.4rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.retro-site .book-close span {
+  font-size: 1.35em;
+  line-height: 1;
+}
+.retro-site .book-close:hover {
+  background: var(--acid);
+  color: var(--on-acid);
+}
+
+/* The book: a box with a cover in front and a spine on its left side. */
+.retro-site .book-card-book {
+  grid-area: book;
+  align-self: start;
+}
+.retro-site .book3d {
+  --w: 13.5rem;
+  --d: 2.5rem; /* set from the spine on the shelf when the book flies */
+  --s: 1;
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * var(--ar));
+  transform-style: preserve-3d;
+}
+.retro-site .book3d-front,
+.retro-site .book3d-spine {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.retro-site .book3d-front {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 3px 3px 0;
+  background: var(--c);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.12),
+    0 18px 34px -18px rgb(0 0 0 / 0.6);
+}
+.retro-site .book3d-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The hinge: a fold line just inside the spine edge, as on a hardback. */
+.retro-site .book3d-front::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 4%;
+  width: 2px;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.18), rgb(255 255 255 / 0.18));
+}
+.retro-site .book3d-spine {
+  --k: var(--s);
+  top: 0;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: 100%;
+  border-radius: 0;
+  transform: translateZ(calc(var(--d) * -0.5)) rotateY(-90deg) translateZ(calc(var(--w) * 0.5));
+}
+.retro-site .shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.retro-site .typeset-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 1.1rem 1rem 1rem 1.35rem;
+  color: var(--ink);
+  background-image: var(--grain);
+  box-shadow:
+    inset 0 0 0 0.45rem var(--c),
+    inset 0 0 0 calc(0.45rem + 1px) var(--ink);
+}
+.retro-site .typeset-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.35rem;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.retro-site .typeset-author {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* What I made of it. */
+.retro-site .book-card-text {
+  grid-area: text;
+  min-width: 0;
+}
+.retro-site .book-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(1.55rem, 3.4vw, 2.35rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.retro-site .book-author {
+  margin-top: 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.retro-site .book-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.2rem;
+}
+.retro-site .book-rating .stars {
+  font-size: 1.45rem;
+}
+.retro-site .book-rating-number,
+.retro-site .book-meta {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.retro-site .book-meta {
+  margin-top: 0.45rem;
+}
+/* Once the book has landed, the stars are struck one by one. */
+.retro-site .book-dialog .book-rating .star {
+  animation: shelf-star 440ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation-delay: calc(560ms + var(--i) * 70ms);
+}
+.retro-site .book-stamp {
+  display: inline-block;
+  margin-top: 1.1rem;
+  padding: 0.3rem 0.55rem;
+  border: 2px solid currentColor;
+  color: #a3261c;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+:root[data-theme='dark'] .retro-site .book-stamp {
+  color: #ff9a8f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .retro-site .book-stamp {
+    color: #ff9a8f;
+  }
+}
+.retro-site .book-notes {
+  max-width: 60ch;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+.retro-site .book-notes p + p {
+  margin-top: 0.8em;
+}
+
+@media (max-width: 639px) {
+  .retro-site .book-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'bar'
+      'book'
+      'text';
+    gap: 1.25rem;
+  }
+  .retro-site .book-card-book {
+    justify-self: center;
+  }
+  .retro-site .book3d {
+    --w: 9.5rem;
+  }
+  .retro-site .typeset-title {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes shelf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes shelf-board {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes shelf-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-2.75rem);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+@keyframes shelf-star {
+  from {
+    opacity: 0;
+    transform: scale(0.35) rotate(-18deg);
+  }
+}
+@keyframes shelf-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no drops, lifts or strikes; the shelf fades in once. (The site-wide rule
+   cuts every animation to 0.01 ms; this wins on specificity for the one fade it keeps.) */
+@media (prefers-reduced-motion: reduce) {
+  .retro-site .bookshelf-intro > *,
+  .retro-site .shelf::before,
+  .retro-site .shelf::after,
+  .retro-site .shelf-slot,
+  .retro-site .shelf-bookend,
+  .retro-site .book-dialog .book-rating .star {
+    animation: none !important;
+  }
+  .retro-site .shelf {
+    animation: shelf-fade 400ms ease-out both !important;
+  }
+  .retro-site .spine,
+  .retro-site .spine:hover,
+  .retro-site .spine:focus-visible,
+  .retro-site .spine:active {
+    --lift: 0px;
+  }
+}

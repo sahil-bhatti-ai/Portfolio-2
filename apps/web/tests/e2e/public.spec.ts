@@ -58,6 +58,7 @@ test.describe('public site', () => {
       ['Research', '/research', 'Research'],
       ['Reproductions', '/reproductions', 'Reproductions'],
       ['Notes', '/notes', 'Notes'],
+      ['Bookshelf', '/bookshelf', 'Bookshelf'],
       ['CV', '/cv', 'Curriculum Vitae'],
     ] as const) {
       await page
@@ -144,6 +145,68 @@ test.describe('public site', () => {
   test('unknown pages use the custom 404', async ({ page }) => {
     await page.goto('/definitely-missing');
     await expect(page.getByText('This page does not exist.')).toBeVisible();
+  });
+
+  test('bookshelf: a spine opens its card, Escape puts the book back', async ({ page }) => {
+    await page.goto('/bookshelf');
+    const spine = page.locator('.spine').first();
+    const label = (await spine.getAttribute('aria-label'))!;
+    expect(label).toMatch(/^.+ by .+, rated \d(\.5)? out of 5$/);
+    const title = label.slice(0, label.lastIndexOf(' by '));
+    const slug = (await spine.getAttribute('id'))!;
+
+    await spine.click();
+    const card = page.getByRole('dialog', { name: title });
+    await expect(card).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/bookshelf#${slug}$`));
+    await expect(card.getByRole('img', { name: /^Rated \d(\.5)? out of 5$/ })).toBeVisible();
+    // Focus moves into the card and stays there.
+    await expect(card.getByRole('button', { name: 'Close' })).toBeFocused();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
+
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+    await expect(page).toHaveURL(/\/bookshelf$/);
+    await expect(spine).toBeFocused();
+  });
+
+  test('bookshelf: deep links open their book, Back closes a card', async ({ page }) => {
+    await page.goto('/bookshelf');
+    const spine = page.locator('.spine').nth(1);
+    const slug = (await spine.getAttribute('id'))!;
+    const label = (await spine.getAttribute('aria-label'))!;
+    const title = label.slice(0, label.lastIndexOf(' by '));
+
+    // A fresh load of the deep link.
+    await page.goto('about:blank');
+    await page.goto(`/bookshelf#${slug}`);
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+
+    // Opened from the index, closed with the browser's Back button: still on the page.
+    await page.locator('.index-link').first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).toHaveURL(/\/bookshelf$/);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+  });
+
+  test('bookshelf: reduced motion only fades', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/bookshelf');
+    await page.locator('.spine').first().click();
+    const animated = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => !(a instanceof CSSAnimation))
+        .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes())
+        .some((k) => 'transform' in k),
+    );
+    expect(animated).toBe(false);
+    await expect(page.getByRole('dialog')).toBeVisible();
   });
 
   test('side projects are unlinked and noindexed', async ({ page, request }) => {

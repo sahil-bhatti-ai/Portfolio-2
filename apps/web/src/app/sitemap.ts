@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const site = lastUpdated ? new Date(lastUpdated) : undefined;
   return [
-    ...['/', '/research', '/reproductions', '/notes', '/cv', '/log'].map((path) => ({
+    ...['/', '/research', '/reproductions', '/notes', '/cv', '/log', '/bookshelf'].map((path) => ({
       url: absoluteUrl(path),
       lastModified: site,
     })),

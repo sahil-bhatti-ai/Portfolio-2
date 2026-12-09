@@ -18,6 +18,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "covers": "tsx scripts/fetch-covers.ts",
     "db:studio": "drizzle-kit studio",
     "test:e2e:run": "playwright test"
   },
@@ -66,6 +67,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.0",
+    "sharp": "0.35.5",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.20.0",
     "typescript": "^5.9.3",
