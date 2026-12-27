@@ -23,6 +23,16 @@ test.describe('admin access', () => {
     expect(res.url()).toContain('/admin/login');
   });
 
+  test('private guides redirect signed-out readers and stay out of search', async ({ request }) => {
+    for (const guide of ['training', 'nutrition']) {
+      const response = await request.get('/admin/forge/' + guide, { maxRedirects: 0 });
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toMatch(/\/admin\/login$/);
+      expect(response.headers()['x-robots-tag']).toContain('noindex');
+    }
+    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/admin/forge/');
+  });
+
   test('a forged session cookie does not grant access', async ({ page, context }) => {
     await context.addCookies([
       { name: 'authjs.session-token', value: 'forged', url: 'http://localhost:3100' },
