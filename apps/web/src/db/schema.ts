@@ -169,3 +169,23 @@ export type Entry = typeof entries.$inferSelect;
 export type Revision = typeof revisions.$inferSelect;
 export type Asset = typeof assets.$inferSelect;
 export type CvFile = typeof cvFiles.$inferSelect;
+
+/** Private library. Deliberately separate from public CMS entries and exports. */
+export const collectionWorks = pgTable('collection_work', {
+  id: text('id').primaryKey(),
+  data: jsonb('data').notNull(),
+});
+export const collectionEditions = pgTable('collection_edition', {
+  date: text('date').primaryKey(),
+  data: jsonb('data').notNull(),
+});
+export const collectionActivity = pgTable(
+  'collection_activity',
+  {
+    owner: text('owner').notNull(),
+    work: text('work').notNull(),
+    data: jsonb('data').notNull(),
+    revision: integer('revision').notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.owner, t.work] })],
+);
