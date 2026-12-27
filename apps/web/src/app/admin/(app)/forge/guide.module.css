@@ -1,0 +1,387 @@
+.guide {
+  --ink: #122c3c;
+  --signal: #a1dafa;
+  --link: var(--accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.62;
+  padding-bottom: 5rem;
+}
+.guide[data-section='nutrition'] {
+  --ink: #15372e;
+  --signal: #d1ed93;
+  --link: var(--ok);
+}
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: radial-gradient(ellipse at top right, #ffffff10, transparent 70%), var(--ink);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  color: #f9f7ef;
+  border-radius: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(115deg, transparent 0 11px, #ffffff09 11px 12px);
+  mask-image: linear-gradient(90deg, transparent 25%, black);
+  pointer-events: none;
+}
+.hero p,
+.tabs,
+.article th,
+.contents:before {
+  font:
+    600 0.73rem/1.5 var(--font-plex-mono),
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.hero p {
+  color: var(--signal);
+}
+.hero h1,
+.article h2 {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.hero h1 {
+  font-size: clamp(2.1rem, 5vw, 4.4rem);
+  margin: 0.85rem 0;
+}
+.hero > div {
+  max-width: 45rem;
+  text-wrap: balance;
+}
+.emblem {
+  width: clamp(6rem, 16vw, 11rem);
+  flex-shrink: 0;
+  color: var(--signal);
+}
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.tabs a {
+  padding: 1.1rem 0;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.tabs a:last-child {
+  margin-left: auto;
+}
+.tabs a[aria-current],
+.tabs a:hover {
+  color: var(--link);
+  border-color: currentColor;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  padding-top: 2rem;
+}
+.contents {
+  position: sticky;
+  top: 5rem;
+  align-self: start;
+  max-height: calc(100dvh - 6rem);
+  overflow: auto;
+  display: grid;
+  gap: 0.25rem;
+}
+.contents:before {
+  content: 'On this page';
+  color: var(--link);
+  margin-bottom: 0.5rem;
+}
+.contents a {
+  display: block;
+  padding: 0.32rem 0.6rem;
+  border-left: 2px solid var(--rule);
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.contents a:hover,
+.contents a:focus {
+  border-color: var(--link);
+  color: var(--link);
+  background: var(--bg-subtle);
+}
+.article {
+  min-width: 0;
+}
+.article h2,
+.article h3 {
+  scroll-margin-top: 5rem;
+}
+.article h2 {
+  font-size: clamp(1.8rem, 3vw, 2.45rem);
+  margin: 2.75rem 0 1rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.4rem;
+}
+.article h2:first-child {
+  margin-top: 0;
+  border: 0;
+  padding: 0;
+}
+.article h2:target {
+  color: var(--link);
+}
+.article h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin: 1.5rem 0 0.7rem;
+}
+.article p,
+.article li {
+  margin: 0.75rem 0;
+  max-width: 82ch;
+}
+.article ul,
+.article ol {
+  padding-left: 1.3rem;
+  list-style: disc;
+}
+.article ol {
+  list-style: decimal;
+}
+.article li::marker,
+.article a {
+  color: var(--link);
+}
+.article > div {
+  overflow: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.7rem;
+  margin: 1rem 0;
+  scrollbar-width: thin;
+}
+.article table {
+  width: 100%;
+  font-size: 0.89rem;
+  text-align: left;
+  line-height: 1.5;
+  border-collapse: collapse;
+}
+.article th {
+  color: var(--signal);
+  background: var(--ink);
+  white-space: nowrap;
+}
+.article th,
+.article td {
+  padding: 0.82rem 0.78rem;
+  vertical-align: top;
+}
+.article td {
+  border-top: 1px solid var(--rule);
+  min-width: 6rem;
+}
+.article td:first-child {
+  font-weight: 600;
+}
+.article td[align='right'] {
+  min-width: auto;
+  white-space: nowrap;
+}
+.article tr:nth-child(even) {
+  background: var(--bg-subtle);
+}
+.article tr:hover,
+.article tr:has(strong) {
+  background: color-mix(in srgb, var(--link) 10%, var(--bg));
+}
+.guide[data-section='nutrition'] td:nth-child(3):not([align]) {
+  min-width: 16rem;
+}
+@media (max-width: 850px) {
+  .grid {
+    display: block;
+    padding-top: 0.8rem;
+  }
+  .contents {
+    display: flex;
+    position: sticky;
+    top: 55px;
+    background: var(--bg);
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0;
+    margin-bottom: 1.2rem;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    z-index: 1;
+  }
+  .contents:before {
+    display: none;
+  }
+  .contents a {
+    border: 1px solid var(--rule);
+    border-radius: 2rem;
+  }
+  .article h2,
+  .article h3 {
+    scroll-margin-top: 8rem;
+  }
+}
+@media (max-width: 640px) {
+  .emblem {
+    position: absolute;
+    right: -1.7rem;
+    top: -2rem;
+    opacity: 0.18;
+    width: 9rem;
+  }
+  .hero > div {
+    position: relative;
+    z-index: 1;
+    font-size: 0.85rem;
+  }
+  .tabs {
+    gap: 1rem;
+    font-size: 0.66rem;
+  }
+  .article th,
+  .article td {
+    padding: 0.7rem 0.55rem;
+  }
+  .article td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--bg-subtle);
+    max-width: 8rem;
+    border-right: 1px solid var(--rule);
+  }
+  .article td:first-child:has(+ td[align='right']) {
+    min-width: 7rem;
+  }
+  .article td:nth-child(2):not([align]) {
+    min-width: 8rem;
+  }
+  .article td:nth-child(3):not([align]) {
+    min-width: 15rem;
+  }
+  .article td:nth-child(4):not([align]) {
+    min-width: 10rem;
+  }
+}
+@media print {
+  .tabs,
+  .contents,
+  .emblem {
+    display: none;
+  }
+  .grid {
+    display: block;
+  }
+  .hero {
+    background: white;
+    color: black;
+    padding: 0;
+  }
+  .hero p {
+    color: black;
+  }
+  .article > div {
+    overflow: visible;
+  }
+  .article tr {
+    break-inside: avoid;
+  }
+  .article table {
+    font-size: 9pt;
+  }
+  .article td,
+  .article th {
+    padding: 4pt;
+  }
+}
+
+/* Long instructions and ingredient lists stay readable without horizontal panning. */
+@media (max-width: 640px) {
+  .article table[data-kind],
+  .article table[data-kind] tbody {
+    display: block;
+  }
+  .article table[data-kind] thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .article table[data-kind] tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+    padding: 1rem;
+  }
+  .article table[data-kind] tr + tr {
+    border-top: 1px solid var(--rule);
+  }
+  .article table[data-kind] tr td:nth-child(n) {
+    min-width: 0;
+    max-width: none;
+    position: static;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .article table[data-kind] td:nth-child(-n + 3) {
+    grid-column: 1/-1;
+  }
+  .article table[data-kind] td:first-child {
+    color: var(--link);
+  }
+  .article table[data-kind='Time'] td:nth-child(2),
+  .article table[data-kind='Exercise'] td:first-child {
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+  .article table[data-kind='Exercise'] td:nth-child(4) {
+    grid-column: 1/-1;
+    color: var(--muted);
+  }
+  .article table[data-kind='Exercise'] td:nth-child(4)::before {
+    content: 'Swap · ';
+    font-weight: 600;
+  }
+  .article table[data-kind='Time'] td:nth-child(n + 4) {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .article table[data-kind='Time'] td:nth-child(n + 4)::before {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .article table[data-kind='Time'] td:nth-child(4)::before {
+    content: 'kcal';
+  }
+  .article table[data-kind='Time'] td:nth-child(5)::before {
+    content: 'Protein';
+  }
+  .article table[data-kind='Time'] td:nth-child(6)::before {
+    content: 'Carbs';
+  }
+  .article table[data-kind='Time'] td:nth-child(7)::before {
+    content: 'Fat';
+  }
+}

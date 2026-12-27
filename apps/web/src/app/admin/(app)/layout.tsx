@@ -11,6 +11,8 @@ const NAV = [
   ['/admin', 'Dashboard'],
   ['/admin/phd-atlas', 'PhD Atlas'],
   ['/admin/masters-atlas', 'Masters Atlas'],
+  ['/admin/forge/training', 'Training'],
+  ['/admin/forge/nutrition', 'Nutrition'],
   ['/admin/profile', 'Profile'],
   ['/admin/project', 'Projects'],
   ['/admin/reproduction', 'Reproductions'],
