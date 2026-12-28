@@ -134,6 +134,12 @@
       box-shadow: 0 2px 5px #0009;
     }
   }
+  & .blurb {
+    max-width: 70ch;
+    margin: 0 auto 14px;
+    padding: 0 12px;
+    text-align: center;
+  }
   & .shelf {
     display: flex;
     flex-wrap: wrap;

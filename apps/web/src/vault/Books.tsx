@@ -124,7 +124,7 @@ function Window() {
   );
 }
 
-export function Books({ items, done: initial }: WorldProps) {
+export function Books({ items, done: initial, blurbs }: WorldProps) {
   const v = useVault(items, initial);
   const [wing, setWing] = useState('');
   const shown = v.found.filter((i) => !wing || i.id.startsWith(wing + ':'));
@@ -214,6 +214,9 @@ export function Books({ items, done: initial }: WorldProps) {
                   <h3>
                     <span>{books[0]!.section}</span>
                   </h3>
+                  {blurbs[books[0]!.section] && (
+                    <p className="blurb">{blurbs[books[0]!.section]}</p>
+                  )}
                   <div className="shelf">
                     {books.flatMap((b, i) => [
                       ...(i % 19 === 11
@@ -245,7 +248,7 @@ export function Books({ items, done: initial }: WorldProps) {
                 ───── ◆ ─────
               </p>
               {pick.note && <p className="note">{pick.note}</p>}
-              <p className="where">{pick.section}</p>
+              <p className="where">{[pick.section, pick.chosen].filter(Boolean).join(' · ')}</p>
               {v.done.has(pick.id) && <b className="exlibris">Read</b>}
               <div className="acts">
                 <button className="seal" onClick={() => v.toggle(pick.id)}>

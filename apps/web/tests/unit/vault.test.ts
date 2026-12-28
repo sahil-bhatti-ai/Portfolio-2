@@ -4,13 +4,21 @@ import { parseList } from '../../src/vault/parse';
 
 it('reads books with notes, ticks and same-title authors', () => {
   const { list, done } = parseList(
-    '# Nonfiction reading list\n\n## Browse\n\n- [First](#first) (2)\n\n## First\n\n- [x] **Twin** — A. One  \n  A note.\n- [ ] **Twin** — B. Two\n',
+    '# Nonfiction reading list\n\n## Browse\n\n- [First](#first) (2)\n\n## First\n\nAn intro.\n\n- [x] **Twin** — A. One · Summer 2024  \n  A note.\n- [ ] **Twin** — B. Two\n',
   );
   expect(list.shelf).toBe('nonfiction');
   expect(list.items).toEqual([
-    { id: 'nonfiction:twin-a-one', title: 'Twin', by: 'A. One', section: 'First', note: 'A note.' },
+    {
+      id: 'nonfiction:twin-a-one',
+      title: 'Twin',
+      by: 'A. One',
+      section: 'First',
+      chosen: 'Summer 2024',
+      note: 'A note.',
+    },
     { id: 'nonfiction:twin-b-two', title: 'Twin', by: 'B. Two', section: 'First' },
   ]);
+  expect(list.blurbs).toEqual({ First: 'An intro.' });
   expect(done).toEqual(['nonfiction:twin-a-one']);
 });
 

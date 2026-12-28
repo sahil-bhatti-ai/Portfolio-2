@@ -12,6 +12,8 @@ export type Item = {
   note?: string;
   year?: string;
   place?: string;
+  /** Book club selection date. */
+  chosen?: string;
   medium?: 'movie' | 'tv';
   order?: number;
   hours?: string;
@@ -106,7 +108,9 @@ export function parseList(input: string): Parsed {
     const entry = line.match(/^- \[([ xX])\] (.+?)\s*$/);
     if (!entry) {
       const last = items.at(-1);
-      if (/^\s{2,}\S/.test(line) && last && last.section === section) last.note = plain(line);
+      if (/^\s{2,}\S/.test(line)) {
+        if (last && last.section === section) last.note = plain(line);
+      } else if (line.trim() && !blurbs[section]) blurbs[section] = plain(line);
       continue;
     }
     const ticked = entry[1] !== ' ';
@@ -131,7 +135,13 @@ export function parseList(input: string): Parsed {
       );
     } else {
       const title = plain(head);
-      add({ title, section, ...(tail && { by: plain(tail) }) }, title + ' ' + tail, ticked);
+      // "Author · Summer 2024": the part after the dot is when a book club chose it.
+      const [by = '', chosen] = plain(tail).split(' · ');
+      add(
+        { title, section, ...(by && { by }), ...(chosen && { chosen }) },
+        title + ' ' + by,
+        ticked,
+      );
     }
   }
   if (!items.length) throw new Error('No titles found in this file.');
