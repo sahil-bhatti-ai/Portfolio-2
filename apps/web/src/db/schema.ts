@@ -170,7 +170,20 @@ export type Revision = typeof revisions.$inferSelect;
 export type Asset = typeof assets.$inferSelect;
 export type CvFile = typeof cvFiles.$inferSelect;
 
-/** Private library. Deliberately separate from public CMS entries and exports. */
+/**
+ * Owner-only reading, gaming and watch lists plus their ticks (see src/vault).
+ * Deliberately separate from public CMS entries and exports.
+ */
+export const vault = pgTable('vault', {
+  key: text('key').primaryKey(),
+  data: jsonb('data').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Retired Private Collection. The pages are gone; the tables stay declared so that a
+ * generated migration never drops the catalog or journal rows.
+ */
 export const collectionWorks = pgTable('collection_work', {
   id: text('id').primaryKey(),
   data: jsonb('data').notNull(),

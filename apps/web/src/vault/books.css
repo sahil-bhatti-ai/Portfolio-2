@@ -1,0 +1,339 @@
+.vb {
+  --bg: #1a0f0b;
+  --fg: #f4e3c1;
+  --hot: #f0bd62;
+  --soft: #cdb591;
+  --panel: #2a1911;
+  --edge: #6b4527;
+  --round: 3px;
+  --serif: var(--fell), Georgia, serif;
+  color-scheme: dark;
+  position: relative;
+  font-family: var(--serif);
+  font-size: 18px;
+  background:
+    radial-gradient(900px 620px at 22% 180px, #7a3f1666, transparent 70%),
+    repeating-linear-gradient(90deg, #0000 0 78px, #0004 78px 80px), var(--bg);
+  & h1,
+  & h2,
+  & h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    color: inherit;
+  }
+  & .dust {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    & i {
+      position: absolute;
+      bottom: -10px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #ffd98c;
+      box-shadow: 0 0 7px 2px #ffb84c70;
+      opacity: 0;
+      animation: vb-rise 20s linear infinite;
+    }
+  }
+  & .hero {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    gap: 30px;
+    padding: 24px 0 10px;
+    & h1 {
+      font-size: clamp(50px, 8.4vw, 118px);
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      margin: 14px 0 22px;
+      text-shadow: 0 0 60px #ffad4a70;
+    }
+    & p {
+      font-size: 21px;
+      color: var(--soft);
+    }
+  }
+  & .orn {
+    color: var(--hot) !important;
+    font-size: 17px !important;
+  }
+  & .window {
+    width: min(100%, 330px);
+    justify-self: center;
+    filter: drop-shadow(0 0 50px #5876c055);
+  }
+  & .star {
+    animation: vb-twinkle 4s ease-in-out infinite;
+  }
+  & .ribbon {
+    height: 12px;
+    max-width: 430px;
+    margin: 18px 0 26px;
+    border: 1px solid var(--edge);
+    background: #0005;
+    & i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #8d1f23, #dc6540);
+      transition: width 0.5s;
+    }
+  }
+  & .seal,
+  & .quiet {
+    min-height: 48px;
+    padding: 10px 24px;
+    font: 19px/1.3 var(--serif);
+    border-radius: 3px;
+  }
+  & .seal {
+    color: #fff1d3;
+    background: #8d1f23;
+    border: 1px solid #d9a952;
+    box-shadow:
+      inset 0 0 0 3px #8d1f23,
+      inset 0 0 0 4px #d9a95288;
+  }
+  & .seal:hover {
+    background: #a82a2c;
+  }
+  & .wing {
+    margin: 64px 0 6px;
+    font-size: clamp(42px, 6vw, 76px);
+    font-style: italic;
+  }
+  & .case {
+    margin: 26px 0 44px;
+    padding: 12px;
+    border: 1px solid #8a5a32;
+    border-radius: 5px 5px 2px 2px;
+    background: linear-gradient(
+      90deg,
+      #5a3218,
+      #7a4825 1.2%,
+      #4a2813 2.4% 97.6%,
+      #7a4825 98.8%,
+      #5a3218
+    );
+    box-shadow: 0 22px 40px #0009;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+    & h3 {
+      text-align: center;
+      margin: 2px 0 14px;
+    }
+    & h3 span {
+      display: inline-block;
+      padding: 5px 26px;
+      font-size: 23px;
+      color: #2c1709;
+      background: linear-gradient(#f3d58f, #b98638);
+      border-radius: 3px;
+      box-shadow: 0 2px 5px #0009;
+    }
+  }
+  & .shelf {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 16px;
+    background: repeating-linear-gradient(
+      #170b06 0,
+      #2b160c 262px,
+      #a56a38 262px,
+      #7a4825 266px,
+      #4f2b14 280px
+    );
+    box-shadow: inset 0 14px 26px #000b;
+  }
+  & .spine,
+  & .trinket {
+    margin: calc(262px - var(--tall)) 1px 18px;
+    height: var(--tall);
+  }
+  & .spine {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--wide);
+    padding: 24px 0;
+    color: var(--gilt);
+    background: linear-gradient(90deg, #0008, #fff3 22%, #0000 48%, #0007), var(--cloth);
+    border-radius: 3px 3px 1px 1px;
+    transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+    & span {
+      writing-mode: vertical-rl;
+      text-orientation: sideways;
+      max-height: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      font-size: 15.5px;
+      line-height: 1.12;
+      text-align: center;
+      text-wrap: balance;
+    }
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 9px 0 auto;
+      height: 7px;
+      border-block: 1.5px solid var(--gilt);
+      opacity: 0.85;
+    }
+    &::after {
+      inset: auto 0 9px;
+    }
+    &[data-band='1']::before,
+    &[data-band='1']::after {
+      height: 11px;
+      border: 0;
+      background: radial-gradient(circle, var(--gilt) 2.4px, #0000 3px) center / 9px 11px;
+    }
+    &[data-band='2']::before,
+    &[data-band='2']::after {
+      height: 10px;
+      border: 0;
+      background: repeating-linear-gradient(45deg, var(--gilt) 0 1.5px, #0000 1.5px 5px);
+    }
+    &[data-band='3']::before {
+      height: 3px;
+    }
+    &[data-done] {
+      background:
+        linear-gradient(#e2b04e, #e2b04e) 50% 0 / 9px 20px no-repeat,
+        linear-gradient(90deg, #0008, #fff3 22%, #0000 48%, #0007),
+        var(--cloth);
+      opacity: 0.55;
+    }
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-13px) rotate(-1.6deg);
+      z-index: 2;
+      opacity: 1;
+    }
+  }
+  & .trinket {
+    --tall: 96px;
+    width: 70px;
+    margin-inline: 12px;
+  }
+  & .candle {
+    --tall: 74px;
+    width: 26px;
+    margin-inline: 26px;
+    position: relative;
+    border-radius: 5px 5px 0 0;
+    background: linear-gradient(90deg, #bba67a, #fff2cc 40%, #a68d5c);
+    box-shadow: 0 0 70px 24px #ff9d2e4d;
+    & b {
+      position: absolute;
+      left: 6px;
+      bottom: 78px;
+      width: 14px;
+      height: 28px;
+      border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+      background: radial-gradient(circle at 50% 78%, #fffbe0 20%, #ffc33d 50%, #f2690d);
+      box-shadow: 0 0 26px 8px #ff9b2f99;
+      transform-origin: 50% 100%;
+      animation: vb-flame 1.7s ease-in-out infinite alternate;
+    }
+  }
+  & .volume {
+    padding: 14px 14px 14px 30px;
+    border-radius: 4px 9px 9px 4px;
+    background: linear-gradient(90deg, #42100f, #7a2322 4%, #5e1717 6%);
+    box-shadow: 0 30px 80px #000;
+  }
+  & .plate {
+    padding: 42px clamp(20px, 6vw, 56px);
+    text-align: center;
+    color: #33200f;
+    background: radial-gradient(#f8ebca, #e4cb98);
+    outline: 1px solid #8d5a2a88;
+    outline-offset: -11px;
+    & .orn {
+      color: #8d1f23 !important;
+    }
+    & h2 {
+      font-size: clamp(34px, 7vw, 54px);
+      line-height: 1.02;
+      margin: 16px 0 12px;
+      overflow-wrap: anywhere;
+    }
+    & .by {
+      font-size: 23px;
+      font-style: italic;
+    }
+    & .note {
+      font-size: 21px;
+      margin: 18px 0;
+    }
+    & .where {
+      margin-top: 8px;
+      color: #6d4a28;
+    }
+  }
+  & .shut {
+    color: #33200f;
+    right: 24px;
+    top: 24px;
+  }
+  & .quiet {
+    color: #33200f;
+    border: 1px solid #8d5a2a;
+    text-decoration: none;
+  }
+  & .exlibris {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 2px 20px;
+    font-size: 26px;
+    font-weight: 400;
+    color: #8d1f23;
+    border: 3px double;
+    transform: rotate(-7deg);
+  }
+  @media (max-width: 760px) {
+    & .hero {
+      grid-template-columns: 1fr;
+    }
+    & .window {
+      width: 210px;
+      grid-row: 1;
+    }
+    & .shelf {
+      padding: 0 6px;
+    }
+    & .case {
+      padding: 8px;
+    }
+  }
+}
+@keyframes vb-rise {
+  15%,
+  80% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translate(70px, -105vh);
+    opacity: 0;
+  }
+}
+@keyframes vb-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes vb-flame {
+  30% {
+    transform: scale(0.94, 1.08) rotate(-3deg);
+  }
+  70% {
+    transform: scale(1.04, 0.93) rotate(3deg);
+  }
+  to {
+    transform: scale(0.97, 1.1) rotate(-1deg);
+  }
+}

@@ -15,15 +15,11 @@ export default defineConfig({
   timeout: 60_000,
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
-    {
-      name: 'public',
-      testMatch: /(public|collection)\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'] },
-    },
+    { name: 'public', testMatch: /public\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', testMatch: /mobile\.spec\.ts/, use: { ...devices['Pixel 7'] } },
     {
       name: 'admin',
-      testMatch: /admin\.spec\.ts/,
+      testMatch: /(admin|vault)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], storageState: 'tests/e2e/.auth/owner.json' },
     },
   ],

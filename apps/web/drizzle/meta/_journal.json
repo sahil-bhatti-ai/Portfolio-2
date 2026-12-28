@@ -15,6 +15,13 @@
       "when": 1798356421040,
       "tag": "0001_collection",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798474951410,
+      "tag": "0002_vault",
+      "breakpoints": true
     }
   ]
 }

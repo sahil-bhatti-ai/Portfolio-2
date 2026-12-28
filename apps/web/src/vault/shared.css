@@ -1,0 +1,164 @@
+.vault {
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--fg);
+  background: var(--bg);
+  & .wrap {
+    width: min(93%, 1280px);
+    margin: auto;
+  }
+  & button,
+  & summary {
+    cursor: pointer;
+  }
+  & :focus-visible {
+    outline: 3px solid var(--hot);
+    outline-offset: 3px;
+  }
+  & .rooms {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    font-size: 14px;
+    & span {
+      display: flex;
+      gap: 6px;
+    }
+    & a {
+      color: var(--fg);
+      text-decoration: none;
+      padding: 10px 12px;
+    }
+    & a[aria-current] {
+      color: var(--hot);
+      box-shadow: inset 0 -2px var(--hot);
+    }
+  }
+  & .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0;
+    & input[type='search'],
+    & select {
+      min-height: 46px;
+      padding: 8px 14px;
+      font-size: 16px;
+      color: var(--fg);
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: var(--round);
+      min-width: 0;
+      max-width: 100%;
+    }
+    & input[type='search'] {
+      flex: 1 1 230px;
+    }
+    & label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      font-size: 14px;
+    }
+  }
+  & .controls input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--hot);
+  }
+  & .alert {
+    color: #ff9b8a;
+  }
+  & .none {
+    padding: 50px 0;
+    text-align: center;
+  }
+  & .importer {
+    margin: 70px 0 0;
+    padding: 0 0 60px;
+    font-size: 14px;
+    & summary {
+      display: inline-block;
+      padding: 12px 0;
+      color: var(--soft);
+    }
+    & label {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      padding: 34px 20px;
+      text-align: center;
+      border: 2px dashed var(--edge);
+      border-radius: var(--round);
+      background: var(--panel);
+    }
+    & label[data-over] {
+      border-color: var(--hot);
+    }
+    & strong {
+      font-size: 20px;
+      font-weight: 500;
+    }
+    & span {
+      max-width: 55ch;
+      color: var(--soft);
+    }
+    & input {
+      max-width: 100%;
+    }
+  }
+  & dialog {
+    margin: auto;
+    padding: 0;
+    width: min(94vw, 640px);
+    max-height: 92dvh;
+    background: none;
+    color: inherit;
+    border: 0;
+    overflow: auto;
+  }
+  & dialog::backdrop {
+    background: #050308d9;
+  }
+  & dialog[open] .sheet {
+    animation: v-arrive 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  & .sheet {
+    position: relative;
+  }
+  & .shut {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+    color: inherit;
+  }
+  & .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    justify-content: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & *,
+    & *::before,
+    & *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+@keyframes v-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.92) rotate(-1.5deg);
+  }
+}

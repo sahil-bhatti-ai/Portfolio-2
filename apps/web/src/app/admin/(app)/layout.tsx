@@ -9,7 +9,9 @@ import { signOutAction } from '../actions';
 
 const NAV = [
   ['/admin', 'Dashboard'],
-  ['/admin/collection', 'Private Collection'],
+  ['/admin/books', 'To read'],
+  ['/admin/games', 'To play'],
+  ['/admin/watch', 'To watch'],
   ['/admin/phd-atlas', 'PhD Atlas'],
   ['/admin/masters-atlas', 'Masters Atlas'],
   ['/admin/forge/training', 'Training'],
