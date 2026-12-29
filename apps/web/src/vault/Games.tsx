@@ -100,6 +100,22 @@ function Facts({ item }: { item: Item }) {
   );
 }
 
+function Settings({ item }: { item: Item }) {
+  if (!item.settings) return null;
+  return (
+    <div className="best">
+      <h4>
+        S++ settings <small>{item.tested ? 'M4 tested' : 'Estimate'}</small>
+      </h4>
+      <ul>
+        {item.settings.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Games({ items, done: initial, blurbs }: WorldProps) {
   const v = useVault(items, initial);
   const [route, setRoute] = useState('');
@@ -214,6 +230,13 @@ export function Games({ items, done: initial, blurbs }: WorldProps) {
             </div>
           </>
         )}
+        {items.some((i) => i.settings) && (
+          <p className="legend">
+            S++ settings aim for the best picture that stays smooth on the base Mac mini M4 (16 GB).{' '}
+            <b>M4 tested</b> follows a player report on a base M4. <b>Estimate</b> is a starting
+            point to adjust in a busy scene.
+          </p>
+        )}
         <p className="alert" role="alert">
           {v.error}
         </p>
@@ -240,6 +263,7 @@ export function Games({ items, done: initial, blurbs }: WorldProps) {
                     </h3>
                     <Facts item={g} />
                     {g.note && <p className="note">{g.note}</p>}
+                    <Settings item={g} />
                     {actions(g)}
                   </article>
                 ))}
@@ -260,6 +284,7 @@ export function Games({ items, done: initial, blurbs }: WorldProps) {
             <h2>{pick.title}</h2>
             <Facts item={pick} />
             {pick.note && <p>{pick.note}</p>}
+            <Settings item={pick} />
             {actions(pick)}
             <button className="reroll" onClick={() => v.surprise(shown)}>
               ↻ Reroll

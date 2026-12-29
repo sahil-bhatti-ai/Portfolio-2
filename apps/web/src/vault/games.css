@@ -241,6 +241,47 @@
       filter: saturate(0.35) brightness(0.75);
     }
   }
+  & .legend {
+    max-width: 78ch;
+    margin-top: 22px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--soft);
+    & b {
+      color: var(--fg);
+    }
+  }
+  & .best {
+    margin-top: 14px;
+    padding: 12px;
+    text-align: left;
+    background: #181c35;
+    & h4 {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      font: 10px/1.6 var(--px);
+      color: #ffd166;
+    }
+    & small {
+      font: 12px var(--font-plex-mono);
+      color: var(--soft);
+    }
+    & ul {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    & li + li {
+      margin-top: 4px;
+    }
+  }
   & .stat {
     display: flex;
     align-items: center;

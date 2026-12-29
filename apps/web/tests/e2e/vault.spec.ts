@@ -5,7 +5,7 @@ const files = [
   ['Watch.md', '# The big watchlist\n\n## TV shows\n\n### Comedy\n\n- [ ] Sample Show\n'],
   [
     'Games.md',
-    '# Steam campaigns\n\n## Tier 1 — Start\n\n| 1 | [Sample Game](https://store.steampowered.com/app/1/) | 5–8 | Mac | — |\n',
+    '# Steam campaigns\n\n## Tier 1 — Start\n\n| 1 | [Sample Game](https://store.steampowered.com/app/1/) | 5–8 | Mac | — | **Tested** · 1080p · Sample preset |\n',
   ],
 ].map(([name, text]) => ({
   name: name!,
@@ -36,6 +36,8 @@ test('lists import, tick and survive a reload and re-import', async ({ page }) =
   await expect(page.getByRole('button', { name: /Sample Novel.*, read/ })).toBeVisible();
   await page.goto('/admin/games');
   await expect(page.getByRole('heading', { name: 'Sample Game' })).toBeVisible();
+  await expect(page.getByText('Sample preset')).toBeVisible();
+  await expect(page.getByText('M4 tested').last()).toBeVisible();
   await page.goto('/admin/watch');
   await expect(page.getByRole('button', { name: 'Mark watched: Sample Show' })).toBeVisible();
 });

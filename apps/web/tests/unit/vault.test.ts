@@ -50,6 +50,25 @@ it('reads the Steam table and only accepts https links', () => {
   expect(list.blurbs['Tier 1 — Start']).toBe('Blurb here.');
 });
 
+it('reads settings from the optional last column', () => {
+  const row = (n: number, tail: string) =>
+    `| ${n} | [G${n}](https://store.steampowered.com/app/${n}/) | 5 | Mac | — |${tail}\n`;
+  const { list } = parseList(
+    '# Steam campaigns\n\n## Tier 1 — Start\n\n' +
+      row(1, ' **Tested** · 1080p · Medium |') +
+      row(2, ' **Estimate** · 900p |') +
+      row(3, ' — |') +
+      row(4, ''),
+  );
+  expect(list.items.map((i) => [i.settings, i.tested])).toEqual([
+    [['1080p', 'Medium'], true],
+    [['900p'], false],
+    [undefined, undefined],
+    [undefined, undefined],
+  ]);
+  expect(list.items[0]?.note).toBeUndefined();
+});
+
 it('rejects other files', () => {
   expect(() => parseList('# Shopping\n\n- [ ] Milk')).toThrow(/Unrecognised/);
 });

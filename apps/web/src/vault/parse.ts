@@ -20,6 +20,10 @@ export type Item = {
   route?: string;
   url?: string;
   gem?: boolean;
+  /** Recommended graphics settings, one per entry (games only). */
+  settings?: string[];
+  /** The settings come from a player report on the same hardware. */
+  tested?: boolean;
 };
 export type List = { shelf: Shelf; items: Item[]; blurbs: Record<string, string> };
 export type Parsed = { list: List; done: string[] };
@@ -81,11 +85,15 @@ export function parseList(input: string): Parsed {
     if (shelf === 'games') {
       const cells = line.split(/(?<!\\)\|/).map((c) => c.trim());
       if (/^\d+$/.test(cells[1] ?? '') && cells.length >= 7) {
-        const [, order, name = '', hours = '', route = '', rawNote = ''] = cells;
+        const [, order, name = '', hours = '', route = '', rawNote = '', rawSettings = ''] = cells;
         const link = name.match(/^\[(.+?)\]\((https:\/\/[^)\s]+)\)\s*(?:\((\d{4})\))?/);
         const title = link?.[1] ?? plain(name);
         const gem = rawNote.startsWith('**Gem**');
         const note = plain(rawNote.replace(/^\*\*Gem\*\*\s*·?\s*/, ''));
+        const tested = rawSettings.startsWith('**Tested**');
+        const settings = plain(rawSettings.replace(/^\*\*(Tested|Estimate)\*\*\s*·?\s*/, ''))
+          .split(' · ')
+          .filter((s) => s && s !== '—');
         add(
           {
             title,
@@ -97,6 +105,7 @@ export function parseList(input: string): Parsed {
             ...(link?.[3] && { year: link[3] }),
             ...(note && note !== '—' && { note }),
             ...(gem && { gem }),
+            ...(settings.length && { settings, tested }),
           },
           title,
           false,
